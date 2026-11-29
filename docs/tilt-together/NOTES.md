@@ -11,6 +11,12 @@ The multi-person version of [Tilt Colour](../tilt-colour/NOTES.md). Everyone sha
 Each person is given a job and a colour automatically. Their phone shows the colour
 but **not** the job: they find out by moving and watching the screen.
 
+## QR code
+
+The large code stays in the middle of the screen until **10 people** are joined, then
+shrinks to the bottom right corner. The blob moves and plays behind it meanwhile.
+With fewer than 10, press **Q** to hide it. The number is `QR_BIG_UNTIL` in `config.js`.
+
 ## Sound
 
 The screen is a grid, 5 across and 4 down. A saw wave plays while the **middle of

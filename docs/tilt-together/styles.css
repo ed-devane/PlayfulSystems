@@ -14,7 +14,7 @@ button { font-size: 1.3rem; padding: .7rem 1.6rem; border: 0; border-radius: .5r
 #code svg { display: block; margin: auto; width: min(45vh, 18rem); height: auto; }
 #address { word-break: break-all; font-size: .9rem; }
 
-/* After the first person joins: a small code in the corner for late arrivals. */
+/* Once enough people have joined: a small code in the corner for late arrivals. */
 #panel.corner { position: fixed; right: 0; bottom: 0; margin: .6rem; padding: .4rem; }
 #panel.corner h1, #panel.corner .intro { display: none; }
 #panel.corner #code svg { width: 18vh; min-width: 7rem; }

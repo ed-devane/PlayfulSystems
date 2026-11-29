@@ -55,10 +55,9 @@ function onMessage(text) {
   if (room.hear(reading) !== "joined") return;
   const job = ROLES[room.assignments()[reading.id]];
   console.log(`${reading.id} joined as ${job.name}: ${job.job}, by ${job.axis}`);
-  if (!started) {
-    started = true;
-    element("panel").classList.add("corner"); // stays small, so others can join
-  }
+  started = true;
+  // Once enough are in, it stays small, even if some people then drop out.
+  if (room.count() >= SETTINGS.QR_BIG_UNTIL) element("panel").classList.add("corner");
   tellPhones(); // straight away, so the new phone gets its colour
   showCount();
 }

@@ -2,6 +2,7 @@
 
 ## 29 Nov 2026
 
+- The large QR code now stays up until 10 people have joined, not just the first.
 - Four hidden sound zones: moving the blob to the middle top, bottom, left or right
   plays a low saw wave note.
 - First version: many phones shape one blob. Each person is given a colour and one

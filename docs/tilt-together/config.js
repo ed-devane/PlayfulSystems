@@ -60,6 +60,7 @@ export const SETTINGS = {
   SEND_EVERY_MS: 100,     // fastest each phone sends (many phones share the relay)
   SEND_CHANGE: 1,         // degrees of change worth sending
   KEEP_ALIVE_MS: 1000,    // phones send this often even when still
+  QR_BIG_UNTIL: 10,       // the large QR code stays up until this many are joined
   SCREEN_REPORT_MS: 2000, // the screen repeats who has which job this often
   SILENT_MS: 6000,        // a phone not heard for this long has left
 
