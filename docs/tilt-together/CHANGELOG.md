@@ -2,6 +2,7 @@
 
 ## 29 Nov 2026
 
+- Press L on the laptop to mute the zone loops, leaving the thread audible.
 - Press T on the laptop to play E minor pentatonic notes from the conductive thread.
 - Two blobs, five controls each. They join after overlapping for 1 second, and a
   flute note held for 2 seconds splits them. Softness is no longer a phone control.

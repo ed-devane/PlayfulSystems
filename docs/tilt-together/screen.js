@@ -25,6 +25,7 @@ const thread = createThread((midi) => sound.note(flute.recording() ? null : midi
 const envelope = createEnvelope();
 const trail = createTrail();
 let zones = []; // the sound zone each blob is in
+let loopsOn = true; // L turns the zones' loops and notes off and on
 let link = null;
 let lastFrame = 0;
 let started = false; // true once there are blobs to show
@@ -96,8 +97,9 @@ function draw(time) {
   canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
   for (const blob of blobs) drawBlob(canvas, blob, loud, trail);
   zones = blobs.map((blob, i) => zoneAt(blob.x, blob.y, zones[i]));
-  // Quiet while recording.
-  sound.play(flute.recording() ? [] : [...new Set(zones.filter(Boolean))]);
+  // Quiet while muted or recording.
+  const silent = !loopsOn || flute.recording();
+  sound.play(silent ? [] : [...new Set(zones.filter(Boolean))]);
 }
 
 // Sound needs one click or key press first. The hint stays until it has worked.
@@ -150,6 +152,10 @@ document.addEventListener("keydown", (event) => {
   if (key === "q") element("panel").hidden = !element("panel").hidden;
   if (key === "m") flute.toggle();
   if (key === "t") thread.toggle();
+  if (key === "l") {
+    loopsOn = !loopsOn;
+    element("muted").hidden = loopsOn;
+  }
   const zoneToRecord = ZONES.find((each) => each.key === key);
   if (zoneToRecord) flute.record(zoneToRecord);
 });

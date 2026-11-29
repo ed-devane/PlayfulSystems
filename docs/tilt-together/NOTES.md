@@ -45,6 +45,9 @@ Notes are from C major pentatonic. With four rows there is no single middle row,
 so the side zones cover both middle ones. The zones are not drawn on screen: the
 group finds them. Two blobs in different zones play two sounds at once.
 
+Press **L** to mute all zone sounds (loops and notes), and again to bring them back.
+The thread still sounds. Reloading the page turns them on again.
+
 **Click the laptop page once** or the browser keeps it silent. Sound comes from the
 laptop. Settings are in `config.js`.
 
