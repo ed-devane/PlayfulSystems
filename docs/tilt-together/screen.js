@@ -21,10 +21,11 @@ let started = false; // true once someone has joined
 
 // A random channel code, made once and kept, so the QR code stays the same.
 function channelCode() {
-  let code = localStorage.getItem("tiltTogetherChannel") ?? "";
+  const key = `tiltTogetherChannel${SETTINGS.ROUND}`;
+  let code = localStorage.getItem(key) ?? "";
   if (!isChannel(code)) {
     code = randomCode();
-    localStorage.setItem("tiltTogetherChannel", code);
+    localStorage.setItem(key, code);
   }
   return code;
 }

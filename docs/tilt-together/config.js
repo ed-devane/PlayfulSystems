@@ -30,6 +30,10 @@ export const SOUND = {
 };
 
 export const SETTINGS = {
+  // Raise this by one and publish to give the screen a new QR code. Everyone then
+  // has to scan again.
+  ROUND: 2,
+
   // Degrees of tilt that reach full effect, either way from flat.
   ROLL_RANGE: 60,
   PITCH_RANGE: 45,
