@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilt Together</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body class="phone">
+<div class="card">
+  <h1 id="heading">Tilt Together</h1>
+  <p>You change one thing about the blob on the big screen. Move your phone and work out what.</p>
+  <button id="start">Join</button>
+  <p id="status">Press Join.</p>
+</div>
+<p id="problem" hidden></p>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script type="module">
+  import { start } from "./start.js?v=1";
+  start("phone.js");
+</script>
+</body>
+</html>

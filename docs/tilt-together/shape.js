@@ -1,0 +1,47 @@
+// Turns the jobs' values into the blob's shape, and moves it smoothly.
+// Change this file to change what each job does.
+
+import { SETTINGS } from "./config.js";
+
+const STEP = 1 / 120; // seconds: small steps keep the spring steady
+const swing = (value, amount) => 2 ** (value * amount);
+
+// values: { hue, across, updown, size, stretch, softness }, each -1 to 1.
+export function shapeFrom(values, people) {
+  const growth = 1 + Math.min(SETTINGS.MAX_GROWTH,
+    SETTINGS.GROWTH_PER_PERSON * Math.max(0, people - 1));
+  return {
+    hue: (values.hue + 1) * 180,
+    x: 0.5 + (values.across * SETTINGS.TRAVEL) / 2,
+    y: 0.5 + (values.updown * SETTINGS.TRAVEL) / 2,
+    size: SETTINGS.SIZE * growth * swing(values.size, SETTINGS.SIZE_SWING),
+    stretch: swing(values.stretch, SETTINGS.STRETCH_SWING), // above 1 is wide, below is tall
+    softness: SETTINGS.SOFTNESS * swing(values.softness, SETTINGS.SOFTNESS_SWING),
+  };
+}
+
+export function createBlobState() {
+  const state = { ...shapeFrom({ hue: 0, across: 0, updown: 0, size: 0, stretch: 0, softness: 0 }, 1),
+    vx: 0, vy: 0 };
+
+  return {
+    state,
+    move(target, seconds) {
+      // A long gap (a hidden window) must not fling the blob off the screen.
+      const time = Math.min(seconds, 0.1);
+      for (let left = time; left > 0; left -= STEP) {
+        const step = Math.min(STEP, left);
+        for (const [place, speed] of [["x", "vx"], ["y", "vy"]]) {
+          state[speed] += (SETTINGS.SPRING * (target[place] - state[place])
+            - SETTINGS.DAMPING * state[speed]) * step;
+          state[place] += state[speed] * step;
+        }
+      }
+      const part = 1 - Math.exp(-(time * 1000) / SETTINGS.GLIDE_MS);
+      // Colour takes the short way round the wheel, so the two red ends meet.
+      const turn = ((((target.hue - state.hue + 180) % 360) + 360) % 360) - 180;
+      state.hue = (((state.hue + turn * part) % 360) + 360) % 360;
+      for (const name of ["size", "stretch", "softness"]) state[name] += (target[name] - state[name]) * part;
+    },
+  };
+}

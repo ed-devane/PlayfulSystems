@@ -1,0 +1,58 @@
+// All the settings in one place. The laptop page and the phone page share them.
+
+// What a person can be given, in the order they are handed out. "axis" is the
+// tilt that works it. The colour and name are what their phone shows.
+export const ROLES = [
+  { job: "hue",      axis: "roll",  name: "Pink",   colour: "#ff4fa3" },
+  { job: "across",   axis: "roll",  name: "Blue",   colour: "#3f7cff" },
+  { job: "updown",   axis: "pitch", name: "Green",  colour: "#2fd06b" },
+  { job: "size",     axis: "pitch", name: "Orange", colour: "#ff9130" },
+  { job: "stretch",  axis: "roll",  name: "Purple", colour: "#a463ff" },
+  { job: "softness", axis: "roll",  name: "Yellow", colour: "#ffe03d" },
+];
+
+export const SETTINGS = {
+  // Degrees of tilt that reach full effect, either way from flat.
+  ROLL_RANGE: 60,
+  PITCH_RANGE: 45,
+
+  // The blob with everything at rest
+  SIZE: 0.38,        // radius to where it vanishes, as a share of the screen's short side
+  SOFTNESS: 0.36,    // Gaussian blur: bigger is hazier, smaller is more solid
+  LIGHTNESS: 50,
+  SHINE: 0.55,       // highlight that makes it look round, 0 to 1
+
+  // How far each job can change it. 1 means from half to double.
+  TRAVEL: 0.75,        // share of the screen the centre can cover
+  SIZE_SWING: 0.7,
+  STRETCH_SWING: 0.8,
+  SOFTNESS_SWING: 0.7,
+
+  // It grows a little with each person, so you can see someone arrive.
+  GROWTH_PER_PERSON: 0.05,
+  MAX_GROWTH: 0.6,
+
+  SPRING: 60,        // movement: bigger is snappier
+  DAMPING: 10,       // bigger settles sooner, smaller wobbles more
+  GLIDE_MS: 150,     // smoothing of colour, size, stretch and softness
+
+  MAX_PEOPLE: 60,
+  REMEMBER_MS: 10 * 60 * 1000, // someone who drops out gets the same job back
+
+  SEND_EVERY_MS: 100,     // fastest each phone sends (many phones share the relay)
+  SEND_CHANGE: 1,         // degrees of change worth sending
+  KEEP_ALIVE_MS: 1000,    // phones send this often even when still
+  SCREEN_REPORT_MS: 2000, // the screen repeats who has which job this often
+  SILENT_MS: 6000,        // a phone not heard for this long has left
+
+  // The relay that carries messages between phones and laptop. Free and public.
+  BROKER: "wss://broker.hivemq.com:8884/mqtt",
+  TOPIC_ROOT: "playfulsystems/",
+};
+
+export const isChannel = (text) => /^[a-z0-9]{4,20}$/.test(text);
+export const isId = (text) => /^[a-z0-9]{8}$/.test(text);
+
+const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alikes
+export const randomCode = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => LETTERS[n % LETTERS.length]).join("");

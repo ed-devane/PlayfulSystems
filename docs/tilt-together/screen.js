@@ -1,0 +1,125 @@
+// The laptop page: one blob that everyone shapes together.
+
+import { drawBlob } from "./blob.js";
+import { ROLES, SETTINGS, isChannel, randomCode } from "./config.js";
+import { openLink } from "./link.js";
+import { createRoom, readTilt } from "./room.js";
+import { createBlobState, shapeFrom } from "./shape.js";
+import { keepAwake } from "./wake.js";
+
+const element = (id) => document.getElementById(id);
+const canvas = element("blob");
+const room = createRoom();
+const blob = createBlobState();
+let link = null;
+let lastFrame = 0;
+let started = false; // true once someone has joined
+
+// A random channel code, made once and kept, so the QR code stays the same.
+function channelCode() {
+  let code = localStorage.getItem("tiltTogetherChannel") ?? "";
+  if (!isChannel(code)) {
+    code = randomCode();
+    localStorage.setItem("tiltTogetherChannel", code);
+  }
+  return code;
+}
+
+function showCode(channel) {
+  const address = new URL("phone.html?c=" + channel, location.href).href;
+  element("address").href = element("address").textContent = address;
+  if (typeof qrcode === "undefined") {
+    element("code").textContent = "The QR code library did not load. Type the address instead.";
+    return;
+  }
+  const code = qrcode(0, "M");
+  code.addData(address);
+  code.make();
+  element("code").innerHTML = code.createSvgTag({ cellSize: 8, margin: 16, scalable: true });
+}
+
+function showCount() {
+  const people = room.count();
+  element("count").textContent = people === 0 ? "Nobody yet" : `${people} joined`;
+}
+
+const tellPhones = () => link?.send("screen", JSON.stringify(room.assignments()));
+
+function onMessage(text) {
+  const reading = readTilt(text);
+  if (!reading) return;
+  if (room.hear(reading) !== "joined") return;
+  const job = ROLES[room.assignments()[reading.id]];
+  console.log(`${reading.id} joined as ${job.name}: ${job.job}, by ${job.axis}`);
+  if (!started) {
+    started = true;
+    element("panel").classList.add("corner"); // stays small, so others can join
+  }
+  tellPhones(); // straight away, so the new phone gets its colour
+  showCount();
+}
+
+function draw(time) {
+  requestAnimationFrame(draw); // first, so one failed frame can't stop the rest
+  const elapsed = time - lastFrame;
+  lastFrame = time;
+  if (!started) return;
+  blob.move(shapeFrom(room.values(), room.count()), elapsed / 1000);
+  drawBlob(canvas, blob.state);
+}
+
+// The picture is all soft edges, so one canvas pixel per page pixel is plenty.
+function fitCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function goFullScreen() {
+  if (document.fullscreenElement) return;
+  document.documentElement.requestFullscreen().catch((error) => {
+    element("status").textContent = "Full screen was refused: " + error.message;
+  });
+}
+
+const channel = channelCode();
+showCode(channel);
+link = openLink({
+  channel,
+  listen: "tilt",
+  onMessage,
+  onState(connected, text) {
+    element("status").textContent = connected ? "Ready." : text;
+    if (connected) tellPhones();
+  },
+});
+
+setInterval(() => {
+  tellPhones();
+  showCount();
+}, SETTINGS.SCREEN_REPORT_MS);
+
+element("full").addEventListener("click", goFullScreen);
+document.body.addEventListener("click", (event) => {
+  if (!element("panel").contains(event.target)) goFullScreen();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === "f") {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else goFullScreen();
+  }
+  if (key === "q") element("panel").hidden = !element("panel").hidden;
+});
+// Hide the mouse pointer on the projector once it stops moving.
+let pointerTimer;
+document.addEventListener("mousemove", () => {
+  document.body.classList.remove("still");
+  clearTimeout(pointerTimer);
+  pointerTimer = setTimeout(() => document.body.classList.add("still"), 2000);
+});
+
+window.addEventListener("resize", fitCanvas); // also when full screen starts or ends
+fitCanvas();
+keepAwake();
+requestAnimationFrame(draw);
