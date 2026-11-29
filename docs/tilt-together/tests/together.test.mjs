@@ -301,6 +301,7 @@ test("a change in loudness travels from the middle to the edge as a ring", () =>
 });
 
 test("reads the thread board's lines", () => {
+  assert.equal(readFall("value  724.0   resting 1156.6   fall  37.4%   TOUCHED"), 37.4);
   assert.equal(readFall("value  724.0   resting 1156.6   fall   38%   TOUCHED"), 38);
   assert.equal(readFall("value 1160.0   resting 1156.6   fall   -0%   -"), -0);
   for (const other of ["Resting value 1156.6 on GPIO4.", "", "lue 12 fall 3%"]) {
@@ -318,8 +319,9 @@ test("the thread's notes are E minor pentatonic, rising", () => {
 test("a bigger fall plays a higher note, from silence to the top", () => {
   const play = createThreadNotes();
   const hold = (percent) => [1, 2, 3].map(() => play(percent)).at(-1);
-  assert.equal(hold(5), null);
-  assert.equal(hold(THREAD.START - 1), null);
+  const hold5 = (percent) => [1, 2, 3, 4, 5].map(() => play(percent)).at(-1);
+  assert.equal(hold5(0), null);
+  assert.equal(hold5(THREAD.START - 0.5), null);
   const rising = [];
   for (let percent = THREAD.START; percent <= 90; percent++) rising.push(hold(percent));
   assert.deepEqual([...new Set(rising)], THREAD.NOTES);
@@ -330,9 +332,9 @@ test("the thread's note doesn't flicker or jump on one odd reading", () => {
   const play = createThreadNotes();
   const width = (THREAD.FULL - THREAD.START) / THREAD.NOTES.length;
   const edge = THREAD.START + 3 * width;
-  for (let i = 0; i < 3; i++) play(edge - 1);
+  for (let i = 0; i < 5; i++) play(edge - 0.5);
   const heard = new Set();
-  for (let i = 0; i < 30; i++) heard.add(play(edge + (i % 2 ? 1 : -1)));
+  for (let i = 0; i < 30; i++) heard.add(play(edge + (i % 2 ? 0.7 : -0.7)));
   assert.equal(heard.size, 1);
   assert.equal(play(80), [...heard][0]); // a single spike is ignored
 });

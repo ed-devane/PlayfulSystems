@@ -2,6 +2,7 @@
 
 ## 29 Nov 2026
 
+- Thread notes now cover a fall of 3% to 50%.
 - Press L on the laptop to mute the zone loops, leaving the thread audible.
 - Press T on the laptop to play E minor pentatonic notes from the conductive thread.
 - Two blobs, five controls each. They join after overlapping for 1 second, and a

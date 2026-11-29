@@ -2,10 +2,10 @@
 
 import { THREAD } from "./config.js";
 
-// A line from the board looks like "value 724.0   resting 1156.6   fall   38%   ...".
+// A line from the board looks like "value 724.0   resting 1156.6   fall  37.4%   ...".
 // Returns the fall as a percentage, or null if it isn't a reading.
 export function readFall(line) {
-  const found = /^value\s.*\sfall\s+(-?\d+)%/.exec(line);
+  const found = /^value\s.*\sfall\s+(-?\d+(?:\.\d+)?)%/.exec(line);
   return found ? Number(found[1]) : null;
 }
 

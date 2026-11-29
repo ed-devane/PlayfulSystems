@@ -105,11 +105,11 @@ export const THREAD = {
   BAUD: 115200,
   // E minor pentatonic over two octaves, E3 to E5, lowest first (MIDI numbers)
   NOTES: [52, 55, 57, 59, 62, 64, 67, 69, 71, 74, 76],
-  START: 25,       // the fall (%) at which the lowest note starts
-  STOP: 18,        // and below which it stops
-  FULL: 80,        // the fall at which the highest note is well reached
-  HYSTERESIS: 1.5, // how far past a note's edge before it changes, in %
-  SMOOTH: 3,       // readings looked at, to ignore a single odd one
+  START: 3,        // the fall (%) at which the lowest note starts
+  STOP: 2,         // and below which it stops
+  FULL: 50,        // the top of the range: the highest note is just under this
+  HYSTERESIS: 1,   // how far past a note's edge before it changes, in %
+  SMOOTH: 5,       // readings looked at, to ignore odd ones
   LOST_MS: 500,    // stop the note if readings stop for this long
   WAVE: "triangle",
   LEVEL: 0.3,
