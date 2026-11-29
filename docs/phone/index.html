@@ -37,6 +37,12 @@
 </div>
 <p id="status">Not connected. Type the channel code your board printed.</p>
 
+<!-- Shown once the board reports its amp, which needs up to date board code. -->
+<div id="ampRow" hidden>
+  <label class="switch"><input type="checkbox" id="amp"> Speaker amp on</label>
+  <small>For a speaker or exciter. Headphones don't need it.</small>
+</div>
+
 <h2>Sounds</h2>
 <p id="source">Connect to see the sounds on your board.</p>
 <div class="row" id="sounds">
@@ -179,6 +185,7 @@ function connectBroker(channel) {
     return;
   }
   boardOnline = false;
+  element("ampRow").hidden = true;
   const link = mqtt.connect(BROKER, { reconnectPeriod: 2000 });
   client = link;
   // Anything arriving from a connection we have since closed is ignored.
@@ -186,7 +193,7 @@ function connectBroker(channel) {
   link.on("connect", () => {
     if (!current()) return;
     showStatus("Connected. Waiting to hear from the board (is it in mode 5?)");
-    link.subscribe([topic + "/status", topic + "/sounds"]);
+    link.subscribe([topic + "/status", topic + "/sounds", topic + "/speaker"]);
   });
   link.on("message", (from, payload) => {
     if (!current()) return;
@@ -194,8 +201,14 @@ function connectBroker(channel) {
       showSounds(payload.toString());
       return;
     }
+    if (from === topic + "/speaker") {
+      element("amp").checked = payload.toString() === "on";  // what the board says
+      element("ampRow").hidden = false;
+      return;
+    }
     if (payload.toString() !== "online") {
       boardOnline = false;
+      element("ampRow").hidden = true;
       showStatus("Connected. Board is offline.");
       return;
     }
@@ -233,6 +246,7 @@ function disconnect() {
   if (wakeLock) wakeLock.release().catch(() => {});
   wakeLock = null;
   showConnected(false);
+  element("ampRow").hidden = true;
   showStatus("Disconnected.");
 }
 
@@ -351,6 +365,9 @@ document.addEventListener("click", (event) => {
     element("source").textContent = "Reading the card...";
   }
   send(button.dataset.send);
+});
+element("amp").addEventListener("change", () => {
+  send(element("amp").checked ? "speaker on" : "speaker off");
 });
 element("tilt").addEventListener("change", () => {
   reference = null;

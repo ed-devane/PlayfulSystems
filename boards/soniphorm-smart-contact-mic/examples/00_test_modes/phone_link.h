@@ -33,13 +33,19 @@ inline volatile uint32_t lostAt = 0;        // millis() when it was last lost, 0
 inline volatile uint32_t lastOutage = 0;    // how long the last loss lasted, ms
 constexpr uint32_t HEARTBEAT_MS = 3000;     // how often the page hears "online"
 
-// The list of sounds the web page shows as buttons.
-inline void publishSounds(const String& list) {
+// Sends something for the web page to show, next to the status topic.
+inline void publish(const char* name, const char* text) {
   if (!client || !connected) return;
-  String topic = statusTopic.substring(0, statusTopic.lastIndexOf('/')) + "/sounds";
+  String topic = statusTopic.substring(0, statusTopic.lastIndexOf('/') + 1) + name;
   // enqueue never makes the caller wait, even if the network has stalled.
-  esp_mqtt_client_enqueue(client, topic.c_str(), list.c_str(), 0, 0, 0, true);
+  esp_mqtt_client_enqueue(client, topic.c_str(), text, 0, 0, 0, true);
 }
+
+// The list of sounds the web page shows as buttons.
+inline void publishSounds(const String& list) { publish("sounds", list.c_str()); }
+
+// Sets the web page's speaker amp switch.
+inline void publishSpeaker(bool on) { publish("speaker", on ? "on" : "off"); }
 
 // Call often. Lets the web page notice quickly if the board stops responding.
 inline void heartbeat() {

@@ -194,12 +194,14 @@ void audioTask(void*) {
 void setSpeaker(bool on) {
   speakerOn = on;
   scm::setSpeaker(on);
+  net::speakerState = on;  // for the phone page's switch
   Serial.printf("Speaker amp %s\n", on ? "ON" : "OFF");
 }
 
 void setMode(int chosen) {
   speakerOn = false;
   scm::setSpeaker(false);
+  net::speakerState = 0;
   if (mode == 5 && chosen != 5) net::stop();
   bank::trigger(bank::STOP_ALL);
   mode = 0;
@@ -399,6 +401,11 @@ void loop() {
   readSerial();
   if (button.wasPressed()) setMode((mode + 1) % 10);
   net::handle();
+  if (net::speakerWanted >= 0) {  // asked for over Wi-Fi or by the phone
+    bool on = net::speakerWanted == 1;
+    net::speakerWanted = -1;
+    if (mode == 5 && on != speakerOn) setSpeaker(on);
+  }
   report();
   delay(2);
 }

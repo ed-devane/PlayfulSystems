@@ -48,7 +48,7 @@ The serial monitor and `tools/scm.py` can't both use the board at once. Close th
 
 Other commands: `speaker` (amp on/off), `vol 0.5` (0 to 2), `list`, `play 2`, `stop`, `reload` (after changing the SD card), `check` (board report), `status`, `wifi`, `phone` (phone link address), `files` (what is on the SD card), `help`. For mode 5, give `tools/scm.py` longer to listen: `--wait 20`.
 
-**The speaker amp is off by default, in every mode.** To hear a speaker or exciter, type `speaker` (or run `tools/scm.py speaker`). The amp goes off again when the mode changes or the board restarts. Headphones don't need it.
+**The speaker amp is off by default, in every mode.** To hear a speaker or exciter, type `speaker` (or run `tools/scm.py speaker`). In mode 5, the phone page also has a **Speaker amp on** switch. The amp goes off again when the mode changes or the board restarts. Headphones don't need it.
 
 The board remembers the last mode after a reset (mode 4 comes back as mode 1, for safety).
 
@@ -124,6 +124,7 @@ The same text messages work from a web page, UDP or a phone:
 | `stop` | Silence |
 | `reload` | Reads the SD card again |
 | `list` | Sends the sound names to the phone page |
+| `speaker on`, `speaker off` | Speaker amp on or off |
 
 New messages are added in `runMessage()` in `wifi_control.h`.
 

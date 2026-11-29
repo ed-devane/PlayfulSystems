@@ -10,8 +10,9 @@
 //   stop              silence
 //   reload            read the SD card again
 //   list              send the sound names to the phone page
+//   speaker on        speaker amp on ("speaker off" to turn it off)
 //
-//   Web:   http://<address>/  (buttons),  /play?n=1,  /stop
+//   Web:  http://<address>/  (buttons),  /play?n=1,  /stop
 //   UDP:   port 9000
 //   Phone: see phone_link.h
 #pragma once
@@ -36,6 +37,13 @@ inline WiFiUDP udp;
 inline bool running = false;
 inline volatile bool reloadWanted = false;
 inline volatile uint32_t wifiDrops = 0;
+
+// The speaker amp belongs to the sketch. A "speaker" message sets speakerWanted
+// (1 on, 0 off, -1 nothing asked), and the sketch acts on it. The sketch keeps
+// speakerState up to date for the phone page; leave it at -1 if there is no amp
+// control, and the page shows no switch.
+inline volatile int speakerWanted = -1;
+inline volatile int speakerState = -1;
 
 // Read by the audio task.
 inline volatile float toneHz = 440.0f;
@@ -70,6 +78,8 @@ inline void runMessage(const String& message) {
     phone::soundsWanted = true;  // handle() sends it
   } else if (text == "reload") {
     reloadWanted = true;  // handle() reads the card again
+  } else if (text == "speaker on" || text == "speaker off") {
+    speakerWanted = text == "speaker on" ? 1 : 0;
   } else if (sscanf(text.c_str(), "tone %f %f", &hz, &level) == 2 && isfinite(hz) &&
              isfinite(level)) {
     if (hz > 0.0f) toneHz = constrain(hz, 40.0f, 5000.0f);
@@ -173,6 +183,7 @@ inline void stop() {
   if (!running) return;
   running = false;  // first, so the deliberate disconnect isn't counted as a drop
   phone::stop();
+  speakerWanted = -1;
   silence();
   MDNS.end();
   udp.stop();
@@ -202,6 +213,15 @@ inline void handle() {
     phone::soundsWanted = false;
     sentLoad = bank::loads;
     phone::publishSounds(bank::describe());
+  }
+  // And whether the amp is on: at once when it changes, and again now and then.
+  static int sentSpeaker = -1;
+  static uint32_t speakerSentAt = 0;
+  if (phone::connected && speakerState >= 0 &&
+      (speakerState != sentSpeaker || millis() - speakerSentAt >= phone::HEARTBEAT_MS)) {
+    sentSpeaker = speakerState;
+    speakerSentAt = millis();
+    phone::publishSpeaker(sentSpeaker == 1);
   }
   phone::heartbeat();
 }
