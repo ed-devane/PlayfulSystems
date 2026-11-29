@@ -1,7 +1,7 @@
 // The link between phone and laptop, through the public relay. Needs mqtt.js
 // loaded by the page. It reconnects by itself.
 //
-//   playfulsystems/<channel>/colour/roll    from the phone: degrees of roll
+//   playfulsystems/<channel>/colour/tilt    from the phone: "roll pitch" in degrees
 //   playfulsystems/<channel>/colour/screen  from the laptop: "here"
 
 import { SETTINGS } from "./config.js";

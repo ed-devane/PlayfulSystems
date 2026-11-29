@@ -1,8 +1,10 @@
-// The laptop page: a full screen of colour that follows the phone.
+// The laptop page: a soft blob of colour on black that follows the phone.
 
+import { drawBlob } from "./blob.js";
 import { SETTINGS, isChannel } from "./config.js";
 import { openLink } from "./link.js";
-import { colourFromHue, glideHue, hueFromRoll } from "./mapping.js";
+import { glideHue, hueFromRoll, positionFromTilt, readTilt } from "./mapping.js";
+import { createMotion } from "./motion.js";
 import { keepAwake } from "./wake.js";
 
 const element = (id) => document.getElementById(id);
@@ -32,27 +34,38 @@ function showCode(channel) {
   element("code").innerHTML = code.createSvgTag({ cellSize: 8, margin: 16, scalable: true });
 }
 
-let target = null; // the hue the phone is asking for
-let shown = null;  // the hue on screen now
+const canvas = element("blob");
+const motion = createMotion();
+
+let target = null; // where the phone is asking for: { hue, x, y }
+let hue = null;    // the hue on screen now
 let lastHeard = 0;
 let lastFrame = 0;
 
-function onRoll(text) {
-  const roll = Number(text);
-  if (text === "" || !Number.isFinite(roll)) return;
+function onTilt(text) {
+  const tilt = readTilt(text);
+  if (!tilt) return;
   if (target === null) element("panel").hidden = true; // first message: clear the screen
-  target = hueFromRoll(roll);
+  target = { hue: hueFromRoll(tilt.roll), ...positionFromTilt(tilt.roll, tilt.pitch) };
   lastHeard = Date.now();
 }
 
 function draw(time) {
-  if (target !== null) {
-    const fraction = 1 - Math.exp(-(time - lastFrame) / SETTINGS.GLIDE_MS);
-    shown = shown === null ? target : glideHue(shown, target, fraction);
-    document.body.style.background = colourFromHue(shown);
-  }
+  const elapsed = time - lastFrame;
   lastFrame = time;
+  if (target !== null) {
+    const fraction = 1 - Math.exp(-elapsed / SETTINGS.GLIDE_MS);
+    hue = hue === null ? target.hue : glideHue(hue, target.hue, fraction);
+    motion.move(target, elapsed / 1000);
+    drawBlob(canvas, motion.state, hue);
+  }
   requestAnimationFrame(draw);
+}
+
+// The picture is all soft edges, so one canvas pixel per page pixel is plenty.
+function fitCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
 }
 
 function goFullScreen() {
@@ -67,8 +80,8 @@ showCode(channel);
 
 const link = openLink({
   channel,
-  listen: "roll",
-  onMessage: onRoll,
+  listen: "tilt",
+  onMessage: onTilt,
   onState(connected, text) {
     element("status").textContent = connected ? "Ready. Waiting for the phone." : text;
     if (connected) link?.send("screen", "here");
@@ -101,5 +114,7 @@ document.addEventListener("mousemove", () => {
   pointerTimer = setTimeout(() => document.body.classList.add("still"), 2000);
 });
 
+window.addEventListener("resize", fitCanvas); // also when full screen starts or ends
+fitCanvas();
 keepAwake();
 requestAnimationFrame(draw);
