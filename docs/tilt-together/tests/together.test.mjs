@@ -3,12 +3,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { fade } from "../blob.js";
-import { MIC, PHRASE, ROLES, SETTINGS, ZONES, isId, randomCode } from "../config.js";
+import { body, fade } from "../blob.js";
+import { MIC, PHRASE, ROLES, SETTINGS, SHARPEN, ZONES, isId, randomCode } from "../config.js";
 import { tidyPhrase } from "../phrase.js";
 import { createNoteTracker, detectPitch, noteName } from "../pitch.js";
 import { createRoom, readTilt } from "../room.js";
-import { createBlobState, shapeFrom } from "../shape.js";
+import { createBlobState, createSharpness, shapeFrom } from "../shape.js";
 import { FILES } from "../start.js";
 import { zoneAt } from "../zones.js";
 
@@ -159,6 +159,32 @@ test("a silent or very short recording is thrown away", () => {
   const blip = new Float32Array(48000);
   blip.fill(0.5, 1000, 3000);
   assert.equal(tidyPhrase(blip, 48000, PHRASE), null);
+});
+
+test("sharpness turns the blur into a shape with an edge", () => {
+  const inside = SHARPEN.EDGE - 0.03, outside = SHARPEN.EDGE + 0.03;
+  for (const d of [0, 0.3, inside, outside, 1]) assert.equal(body(d, 0.36, 0), fade(d, 0.36));
+  assert.equal(body(inside, 0.36, 1), 1);
+  assert.equal(body(outside, 0.36, 1), 0);
+  const drop = (sharpness) => body(inside, 0.36, sharpness) - body(outside, 0.36, sharpness);
+  assert.ok(drop(0) < drop(0.5) && drop(0.5) < drop(1));
+  for (const s of [0, 0.25, 0.5, 0.75, 1]) assert.ok(body(1, 0.36, s) < 1e-9, String(s));
+});
+
+test("louder flute means sharper, and it blurs again when quiet", () => {
+  const settle = (level, follow = createSharpness()) => {
+    let value = 0;
+    for (let i = 0; i < 300; i++) value = follow(level, 1 / 60);
+    return value;
+  };
+  const decibels = (db) => 10 ** (db / 20);
+  assert.equal(settle(0), 0);
+  assert.equal(settle(decibels(SHARPEN.QUIET_DB - 5)), 0);
+  assert.ok(Math.abs(settle(decibels((SHARPEN.QUIET_DB + SHARPEN.LOUD_DB) / 2)) - 0.5) < 0.01);
+  assert.ok(settle(decibels(SHARPEN.LOUD_DB + 5)) > 0.99);
+  const follow = createSharpness();
+  settle(1, follow);
+  assert.ok(settle(0, follow) < 0.01);
 });
 
 test("every script is checked for updates before a page starts", () => {

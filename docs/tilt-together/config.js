@@ -55,6 +55,15 @@ export const PHRASE = {
   MAX_BOOST: 10,  // but never made more than this many times louder
 };
 
+// How the flute's loudness brings the blob into focus.
+export const SHARPEN = {
+  QUIET_DB: -40,  // at or below this loudness the blob stays fully blurred
+  LOUD_DB: -14,   // at or above this it is fully sharp (lower = more sensitive)
+  RISE_MS: 60,    // how quickly it sharpens
+  FALL_MS: 350,   // how slowly it blurs again
+  EDGE: 0.7,      // size of the sharp shape, as a share of the blurred blob's radius
+};
+
 export const SETTINGS = {
   // Raise this by one and publish to give the screen a new QR code. Everyone then
   // has to scan again.

@@ -1,7 +1,7 @@
 // Turns the jobs' values into the blob's shape, and moves it smoothly.
 // Change this file to change what each job does.
 
-import { SETTINGS } from "./config.js";
+import { SETTINGS, SHARPEN } from "./config.js";
 
 const STEP = 1 / 120; // seconds: small steps keep the spring steady
 const swing = (value, amount) => 2 ** (value * amount);
@@ -17,6 +17,20 @@ export function shapeFrom(values, people) {
     size: SETTINGS.SIZE * growth * swing(values.size, SETTINGS.SIZE_SWING),
     stretch: swing(values.stretch, SETTINGS.STRETCH_SWING), // above 1 is wide, below is tall
     softness: SETTINGS.SOFTNESS * swing(values.softness, SETTINGS.SOFTNESS_SWING),
+  };
+}
+
+// Follows the flute's loudness. Give it the level (0 to 1) and the time since the
+// last call; it returns the sharpness, 0 to 1.
+export function createSharpness() {
+  let sharpness = 0;
+  return (level, seconds) => {
+    const decibels = 20 * Math.log10(level || 1e-6);
+    const target = Math.max(0, Math.min(1,
+      (decibels - SHARPEN.QUIET_DB) / (SHARPEN.LOUD_DB - SHARPEN.QUIET_DB)));
+    const glide = target > sharpness ? SHARPEN.RISE_MS : SHARPEN.FALL_MS;
+    sharpness += (target - sharpness) * (1 - Math.exp(-(Math.min(seconds, 0.1) * 1000) / glide));
+    return sharpness;
   };
 }
 

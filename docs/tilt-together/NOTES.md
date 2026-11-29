@@ -52,7 +52,12 @@ The browser asks for microphone permission the first time.
 - It follows **one note at a time**. Keep speakers away from the flute's microphone.
 - The pitch method is adapted from a participant's (Tina's) "Sound to Notes"
   recording analyser, made with ChatGPT. Settings are `MIC` in `config.js`.
-- Not yet decided: what the notes do to the blob.
+- **Louder playing brings the blob into focus:** quiet leaves it blurred, loud shows
+  the shape underneath with a crisp edge. The phones' controls work as before, so
+  stretch and size show up clearly in the sharp shape. Adjust with the interface's
+  gain, or `SHARPEN` in `config.js`.
+- With the microphone on, the blob shows even before anyone has joined.
+- The notes (pitch) don't affect the blob.
 
 ### Recording phrases for the zones
 

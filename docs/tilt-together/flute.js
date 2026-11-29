@@ -100,9 +100,11 @@ export function createFlute(sound) {
     },
     recording: () => take !== null,
     refresh: listPhrases,
-    // Returns the note being played (a MIDI number), or null.
+    listening: () => mic !== null,
+    // Returns what is being heard: the note (a MIDI number, or null) and how loud
+    // it is (0 to 1).
     update(time) {
-      if (!mic) return null;
+      if (!mic) return { midi: null, level: 0 };
       const { level, midi, hz } = mic.read(time);
       const source = mic.found ? `${mic.name}, channel ${MIC.CHANNEL}`
         : `"${MIC.DEVICE}" not found. Using ${mic.name}`;
@@ -118,7 +120,7 @@ export function createFlute(sound) {
         if (seconds >= PHRASE.MAX_S) finish();
       }
       element("flute").classList.toggle("recording", take !== null);
-      return midi;
+      return { midi, level: mic.working() ? level : 0 };
     },
   };
 }

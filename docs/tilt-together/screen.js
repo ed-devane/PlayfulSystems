@@ -5,7 +5,7 @@ import { ROLES, SETTINGS, ZONES, isChannel, randomCode } from "./config.js";
 import { createFlute } from "./flute.js";
 import { openLink } from "./link.js";
 import { createRoom, readTilt } from "./room.js";
-import { createBlobState, shapeFrom } from "./shape.js";
+import { createBlobState, createSharpness, shapeFrom } from "./shape.js";
 import { createSound } from "./sound.js";
 import { loadPhrases } from "./store.js";
 import { keepAwake } from "./wake.js";
@@ -17,10 +17,11 @@ const room = createRoom();
 const blob = createBlobState();
 const sound = createSound();
 const flute = createFlute(sound);
+const sharpen = createSharpness();
 let zone = null; // the sound zone the blob is in
 let link = null;
 let lastFrame = 0;
-let started = false; // true once someone has joined
+let started = false; // true once there is a blob to show
 
 // A random channel code, made once and kept, so the QR code stays the same.
 function channelCode() {
@@ -70,10 +71,13 @@ function draw(time) {
   requestAnimationFrame(draw); // first, so one failed frame can't stop the rest
   const elapsed = time - lastFrame;
   lastFrame = time;
-  flute.update(time); // works before anyone has joined
+  const heard = flute.update(time); // works before anyone has joined
+  const sharpness = sharpen(heard.level, elapsed / 1000);
+  // The blob appears when someone joins, or to try it out with just the flute.
+  started ||= flute.listening();
   if (!started) return;
   blob.move(shapeFrom(room.values(), room.count()), elapsed / 1000);
-  drawBlob(canvas, blob.state);
+  drawBlob(canvas, blob.state, sharpness);
   zone = zoneAt(blob.state.x, blob.state.y, zone);
   sound.play(flute.recording() ? null : zone); // quiet while recording
 }
