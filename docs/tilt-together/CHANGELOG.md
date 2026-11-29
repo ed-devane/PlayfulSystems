@@ -2,6 +2,7 @@
 
 ## 29 Nov 2026
 
+- Keys 1 to 4 record a flute phrase for each sound zone, replacing the test notes.
 - Press M on the laptop to listen to a flute and show the note being played.
 - New QR code (round 2), so everyone starts again.
 - The large QR code now stays up until 10 people have joined, not just the first.

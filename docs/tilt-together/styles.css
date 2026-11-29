@@ -26,7 +26,9 @@ body.screen.still { cursor: none; }
 #flute { position: fixed; top: 0; left: 0; margin: .6rem; padding: .6rem .9rem; width: 14rem;
          background: #000a; color: #fff; border: 1px solid #fff4; border-radius: .6rem; }
 #note { display: block; font-size: 3rem; line-height: 1.1; }
-#note-detail { display: block; opacity: .75; }
+#flute small { display: block; opacity: .75; margin-top: .3rem; }
+#flute #take { opacity: 1; }
+#flute.recording { border-color: #ff4d4d; background: #500a; }
 .meter { height: .4rem; margin: .4rem 0; background: #fff2; }
 #level { height: 100%; width: 0; background: #2fd06b; }
 body.phone { transition: background .4s; }

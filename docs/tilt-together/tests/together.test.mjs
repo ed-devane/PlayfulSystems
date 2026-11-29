@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { fade } from "../blob.js";
-import { MIC, ROLES, SETTINGS, isId, randomCode } from "../config.js";
+import { MIC, PHRASE, ROLES, SETTINGS, ZONES, isId, randomCode } from "../config.js";
+import { tidyPhrase } from "../phrase.js";
 import { createNoteTracker, detectPitch, noteName } from "../pitch.js";
 import { createRoom, readTilt } from "../room.js";
 import { createBlobState, shapeFrom } from "../shape.js";
@@ -136,6 +137,28 @@ test("a note must be steady before it counts", () => {
   const track = createNoteTracker(3);
   assert.deepEqual([69, 69, 69, 81, 69, 69, null, null, null].map(track),
     [null, null, 69, 69, 69, 69, 69, 69, null]);
+});
+
+test("each zone has its own recording key", () => {
+  assert.deepEqual(ZONES.map((zone) => zone.key).sort(), ["1", "2", "3", "4"]);
+});
+
+test("a recording is trimmed, levelled and faded", () => {
+  const rate = 48000;
+  const take = new Float32Array(rate * 3); // 1 s of playing in 3 s of silence
+  for (let i = rate; i < rate * 2; i++) take[i] = 0.1 * Math.sin(2 * Math.PI * 440 * i / rate);
+  const phrase = tidyPhrase(take, rate, PHRASE);
+  assert.ok(Math.abs(phrase.length / rate - 1.1) < 0.03, String(phrase.length / rate));
+  const peak = Math.max(...phrase.map(Math.abs));
+  assert.ok(Math.abs(peak - PHRASE.PEAK) < 0.01, String(peak));
+  assert.deepEqual([phrase[0], phrase.at(-1)].map(Math.abs), [0, 0]);
+});
+
+test("a silent or very short recording is thrown away", () => {
+  assert.equal(tidyPhrase(new Float32Array(48000), 48000, PHRASE), null);
+  const blip = new Float32Array(48000);
+  blip.fill(0.5, 1000, 3000);
+  assert.equal(tidyPhrase(blip, 48000, PHRASE), null);
 });
 
 test("every script is checked for updates before a page starts", () => {

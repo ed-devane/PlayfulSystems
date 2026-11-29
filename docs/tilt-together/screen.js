@@ -1,12 +1,13 @@
 // The laptop page: one blob that everyone shapes together.
 
 import { drawBlob } from "./blob.js";
-import { ROLES, SETTINGS, isChannel, randomCode } from "./config.js";
+import { ROLES, SETTINGS, ZONES, isChannel, randomCode } from "./config.js";
 import { createFlute } from "./flute.js";
 import { openLink } from "./link.js";
 import { createRoom, readTilt } from "./room.js";
 import { createBlobState, shapeFrom } from "./shape.js";
 import { createSound } from "./sound.js";
+import { loadPhrases } from "./store.js";
 import { keepAwake } from "./wake.js";
 import { zoneAt } from "./zones.js";
 
@@ -15,7 +16,7 @@ const canvas = element("blob");
 const room = createRoom();
 const blob = createBlobState();
 const sound = createSound();
-const flute = createFlute();
+const flute = createFlute(sound);
 let zone = null; // the sound zone the blob is in
 let link = null;
 let lastFrame = 0;
@@ -74,7 +75,7 @@ function draw(time) {
   blob.move(shapeFrom(room.values(), room.count()), elapsed / 1000);
   drawBlob(canvas, blob.state);
   zone = zoneAt(blob.state.x, blob.state.y, zone);
-  sound.play(zone);
+  sound.play(flute.recording() ? null : zone); // quiet while recording
 }
 
 // Sound needs one click or key press first. The hint stays until it has worked.
@@ -126,6 +127,8 @@ document.addEventListener("keydown", (event) => {
   }
   if (key === "q") element("panel").hidden = !element("panel").hidden;
   if (key === "m") flute.toggle();
+  const zoneToRecord = ZONES.find((each) => each.key === key);
+  if (zoneToRecord) flute.record(zoneToRecord);
 });
 // Hide the mouse pointer on the projector once it stops moving.
 let pointerTimer;
@@ -141,6 +144,14 @@ document.addEventListener("keydown", enableSound);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) sound.play(null);
 });
+
+loadPhrases()
+  .then((saved) => {
+    for (const [name, { samples, sampleRate }] of saved) sound.setPhrase(name, samples, sampleRate);
+    flute.refresh();
+    console.log(`Loaded ${saved.length} recorded phrase(s)`);
+  })
+  .catch((error) => console.error("Could not load saved phrases:", error));
 
 window.addEventListener("resize", fitCanvas); // also when full screen starts or ends
 fitCanvas();

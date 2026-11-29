@@ -13,19 +13,21 @@ export const ROLES = [
 
 // Sound: the screen is divided into a grid, and a note plays while the middle of
 // the blob is inside one of these zones. Columns and rows count from 0, from the
-// top left; [first, last]. Notes are from C major pentatonic, octave 2.
+// top left; [first, last]. "key" records a phrase for the zone. Until there is one,
+// it plays a note from C major pentatonic, octave 2.
 export const GRID = { columns: 5, rows: 4 };
 export const ZONES = [
-  { name: "top",    note: "G2", hz: 98.0,  columns: [2, 2], rows: [0, 0] },
-  { name: "left",   note: "D2", hz: 73.42, columns: [0, 0], rows: [1, 2] },
-  { name: "right",  note: "E2", hz: 82.41, columns: [4, 4], rows: [1, 2] },
-  { name: "bottom", note: "C2", hz: 65.41, columns: [2, 2], rows: [3, 3] },
+  { name: "top", key: "1",    note: "G2", hz: 98.0,  columns: [2, 2], rows: [0, 0] },
+  { name: "left", key: "4",   note: "D2", hz: 73.42, columns: [0, 0], rows: [1, 2] },
+  { name: "right", key: "2",  note: "E2", hz: 82.41, columns: [4, 4], rows: [1, 2] },
+  { name: "bottom", key: "3", note: "C2", hz: 65.41, columns: [2, 2], rows: [3, 3] },
 ];
 export const SOUND = {
   WAVE: "sawtooth",
   ATTACK_S: 0.2,   // fade in, seconds
   RELEASE_S: 0.6,  // fade out, seconds
   LEVEL: 0.25,     // loudness of a note, 0 to 1
+  PHRASE_LEVEL: 0.9, // loudness of a recorded phrase
   EDGE: 0.01,      // how far past a zone's edge ends its note, as a share of the screen
 };
 
@@ -40,6 +42,17 @@ export const MIC = {
   CONFIDENCE: 0.8,     // 0 to 1: raise to reject uncertain notes
   HOLD: 3,             // readings in a row before a note counts
   EVERY_MS: 30,        // time between readings
+};
+
+// Recorded phrases
+export const PHRASE = {
+  MAX_S: 20,      // a recording stops by itself after this long
+  MIN_S: 0.3,     // anything shorter is thrown away
+  QUIET: 0.01,    // quieter than this is cut from both ends
+  PAD_S: 0.05,    // a little kept either side
+  FADE_S: 0.01,   // fade at each end, so the loop doesn't click
+  PEAK: 0.8,      // the loudest point is raised or lowered to this
+  MAX_BOOST: 10,  // but never made more than this many times louder
 };
 
 export const SETTINGS = {

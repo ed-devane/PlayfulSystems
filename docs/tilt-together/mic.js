@@ -49,6 +49,27 @@ export async function openMic() {
     name: input.label,
     found,
     working: () => input.readyState === "live",
+    // Starts recording the flute's channel, unfiltered. Call stop() for the result.
+    record() {
+      const output = new MediaStreamAudioDestinationNode(context, { channelCount: 1 });
+      channels.connect(output, MIC.CHANNEL - 1);
+      const recorder = new MediaRecorder(output.stream, { audioBitsPerSecond: 256000 });
+      const parts = [];
+      recorder.ondataavailable = (event) => parts.push(event.data);
+      recorder.start();
+      return {
+        async stop() {
+          await new Promise((resolve) => {
+            recorder.onstop = resolve;
+            recorder.stop();
+          });
+          channels.disconnect(output, MIC.CHANNEL - 1);
+          const file = await new Blob(parts, { type: recorder.mimeType }).arrayBuffer();
+          const sound = await context.decodeAudioData(file);
+          return { samples: sound.getChannelData(0), sampleRate: sound.sampleRate };
+        },
+      };
+    },
     // Call often. Looks at the sound at most every MIC.EVERY_MS.
     read(time) {
       if (time - (latest.time ?? -Infinity) < MIC.EVERY_MS) return latest;

@@ -54,6 +54,25 @@ The browser asks for microphone permission the first time.
   recording analyser, made with ChatGPT. Settings are `MIC` in `config.js`.
 - Not yet decided: what the notes do to the blob.
 
+### Recording phrases for the zones
+
+With the microphone on (M), press a number to record, and a number again to stop
+(or it stops after 20 seconds).
+
+| Key | Zone |
+|---|---|
+| 1 | Top middle |
+| 2 | Middle right |
+| 3 | Bottom middle |
+| 4 | Middle left |
+
+The phrase replaces that zone's saw wave note. It loops while the blob is there,
+starting from the beginning each time. Silence is trimmed and the level evened out.
+Recording again replaces it. Zones go quiet during a recording.
+
+Phrases are saved **only in this browser on this laptop** (they survive a reload),
+and are not uploaded anywhere.
+
 ## Facilitator's key (don't project this)
 
 Jobs are handed out in this order, then round again.
@@ -94,7 +113,8 @@ blob.js                 drawing it
 link.js                 messages through the relay
 zones.js, sound.js      where the notes are, and playing them
 mic.js, pitch.js        listening to the flute and naming the note
-flute.js                the flute readout on screen
+flute.js                the flute box on screen, and recording
+phrase.js, store.js     tidying recordings, and keeping them in the browser
 start.js, wake.js       loading current files; keeping screens awake
 styles.css
 tests/                  automatic checks

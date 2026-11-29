@@ -1,17 +1,15 @@
-// The notes. One saw wave per zone runs all the time, silent until its zone is
-// entered, then faded in and out.
+// The sound of each zone: its recorded phrase, looping, or a saw wave note if
+// nothing has been recorded. It fades in when entered and out when left.
 
 import { SOUND, ZONES } from "./config.js";
 
 export function createSound() {
   let context = null;
-  const volumes = new Map(); // zone name -> its volume control
-  let playing = null;
+  const phrases = new Map(); // zone name -> recording
+  let voice = null; // what is sounding now: { name, source, volume }
 
   // Fades from wherever the volume is now, so a half-finished fade doesn't click.
-  function fade(name, level, seconds) {
-    const volume = volumes.get(name)?.gain;
-    if (!volume) return;
+  function fade(volume, level, seconds) {
     const now = context.currentTime;
     const from = volume.value;
     volume.cancelScheduledValues(now);
@@ -19,22 +17,29 @@ export function createSound() {
     volume.linearRampToValueAtTime(level, now + seconds);
   }
 
-  function build() {
-    context = new AudioContext();
-    for (const zone of ZONES) {
-      const wave = new OscillatorNode(context, { type: SOUND.WAVE, frequency: zone.hz });
-      const volume = new GainNode(context, { gain: 0 });
-      wave.connect(volume).connect(context.destination);
-      wave.start();
-      volumes.set(zone.name, volume);
-    }
+  function begin(name) {
+    const buffer = phrases.get(name);
+    const source = buffer
+      ? new AudioBufferSourceNode(context, { buffer, loop: true })
+      : new OscillatorNode(context,
+        { type: SOUND.WAVE, frequency: ZONES.find((zone) => zone.name === name).hz });
+    const volume = new GainNode(context, { gain: 0 });
+    source.connect(volume).connect(context.destination);
+    source.start(); // a phrase always starts from its beginning
+    fade(volume.gain, buffer ? SOUND.PHRASE_LEVEL : SOUND.LEVEL, SOUND.ATTACK_S);
+    return { name, source, volume };
+  }
+
+  function end({ source, volume }) {
+    fade(volume.gain, 0, SOUND.RELEASE_S);
+    source.stop(context.currentTime + SOUND.RELEASE_S + 0.05);
   }
 
   return {
     // Browsers only allow sound after a click or key press on the page.
     unlock() {
       try {
-        if (!context) build();
+        context ??= new AudioContext();
         context.resume().catch((error) => console.warn("Sound could not start:", error.message));
       } catch (error) {
         console.error("Sound is not available:", error.message);
@@ -43,11 +48,16 @@ export function createSound() {
     ready: () => context?.state === "running",
     // name: the zone the blob is in, or null for silence.
     play(name) {
-      if (!this.ready() || name === playing) return;
-      if (playing) fade(playing, 0, SOUND.RELEASE_S);
-      if (name) fade(name, SOUND.LEVEL, SOUND.ATTACK_S);
-      playing = name;
+      if (!this.ready() || name === (voice?.name ?? null)) return;
+      if (voice) end(voice);
+      voice = name ? begin(name) : null;
     },
-    levels: () => Object.fromEntries([...volumes].map(([name, node]) => [name, node.gain.value])),
+    setPhrase(name, samples, sampleRate) {
+      const buffer = new AudioBuffer({ length: samples.length, sampleRate });
+      buffer.copyToChannel(samples, 0);
+      phrases.set(name, buffer);
+      if (voice?.name === name) this.play(null); // so the new one is heard next
+    },
+    hasPhrase: (name) => phrases.has(name),
   };
 }
