@@ -1,0 +1,68 @@
+// Listens to one channel of the audio interface and reports the note.
+
+import { MIC } from "./config.js";
+import { createNoteTracker, detectPitch } from "./pitch.js";
+
+// Left alone, the browser "cleans up" input for speech, which spoils music.
+const RAW = {
+  echoCancellation: false,
+  noiseSuppression: false,
+  autoGainControl: false,
+  channelCount: { ideal: 2 },
+};
+
+// Opens the input whose name contains MIC.DEVICE, or the usual one if none does.
+async function openInput() {
+  let stream = await navigator.mediaDevices.getUserMedia({ audio: RAW });
+  // Names are only listed once permission has been given.
+  const inputs = await navigator.mediaDevices.enumerateDevices();
+  const wanted = inputs.find((device) => device.kind === "audioinput"
+    && !["default", "communications"].includes(device.deviceId)
+    && device.label.includes(MIC.DEVICE));
+  if (!wanted) return { stream, found: false };
+  stream.getTracks().forEach((track) => track.stop());
+  stream = await navigator.mediaDevices.getUserMedia(
+    { audio: { ...RAW, deviceId: { exact: wanted.deviceId } } });
+  return { stream, found: true };
+}
+
+export async function openMic() {
+  const { stream, found } = await openInput();
+  const context = new AudioContext();
+  await context.resume();
+  const source = context.createMediaStreamSource(stream);
+  const channels = context.createChannelSplitter(2);
+  // Takes out rumble, and most of the low notes this page plays itself.
+  const highpass = new BiquadFilterNode(context, { type: "highpass", frequency: MIC.HIGHPASS_HZ });
+  const analyser = new AnalyserNode(context, { fftSize: context.sampleRate > 50000 ? 8192 : 4096 });
+  source.connect(channels);
+  channels.connect(highpass, MIC.CHANNEL - 1);
+  highpass.connect(analyser);
+
+  const samples = new Float32Array(analyser.fftSize);
+  const track = createNoteTracker(MIC.HOLD);
+  const input = stream.getAudioTracks()[0];
+  console.log("Microphone:", input.label, "channel", MIC.CHANNEL, context.sampleRate, "Hz");
+  let latest = { level: 0, midi: null, hz: null };
+
+  return {
+    name: input.label,
+    found,
+    working: () => input.readyState === "live",
+    // Call often. Looks at the sound at most every MIC.EVERY_MS.
+    read(time) {
+      if (time - (latest.time ?? -Infinity) < MIC.EVERY_MS) return latest;
+      analyser.getFloatTimeDomainData(samples);
+      const reading = detectPitch(samples, context.sampleRate, MIC);
+      const midi = track(reading.midi);
+      // Keep the pitch shown in step with the steadied note.
+      const hz = reading.midi === midi ? reading.hz : latest.midi === midi ? latest.hz : null;
+      latest = { time, level: reading.level, midi, hz };
+      return latest;
+    },
+    close() {
+      stream.getTracks().forEach((each) => each.stop());
+      context.close();
+    },
+  };
+}

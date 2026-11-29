@@ -2,12 +2,13 @@
 // every one is current: otherwise an update can half-load, leaving a black screen.
 // Anything that goes wrong is shown on the page.
 //
-// Both pages load this as "start.js?v=2". Raise that number if this file changes.
+// Both pages load this as "start.js?v=3". Raise that number if this file changes.
 
 // Every script the pages use (a test checks that none is missing).
 export const FILES = [
   "config.js", "room.js", "shape.js", "blob.js", "link.js", "wake.js",
   "zones.js", "sound.js",
+  "pitch.js", "mic.js", "flute.js",
   "screen.js", "phone.js",
 ];
 

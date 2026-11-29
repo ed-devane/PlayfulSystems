@@ -2,6 +2,7 @@
 
 ## 29 Nov 2026
 
+- Press M on the laptop to listen to a flute and show the note being played.
 - New QR code (round 2), so everyone starts again.
 - The large QR code now stays up until 10 people have joined, not just the first.
 - Four hidden sound zones: moving the blob to the middle top, bottom, left or right

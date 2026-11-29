@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tilt Together: screen</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body class="screen">
 <canvas id="blob"></canvas>
@@ -18,13 +18,18 @@
   <p class="intro"><a id="address" target="_blank" rel="noopener"></a></p>
   <p class="intro" id="status">Connecting...</p>
   <button class="intro" id="full">Full screen</button>
-  <p class="intro"><small>Click the background or press F for full screen. Press Q to hide or show the code.</small></p>
+  <p class="intro"><small>Click the background or press F for full screen. Press Q to hide or show the code, M to listen to the flute.</small></p>
+</div>
+<div id="flute" hidden>
+  <strong id="note"></strong>
+  <div class="meter"><div id="level"></div></div>
+  <small id="note-detail"></small>
 </div>
 <p id="problem" hidden></p>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="module">
-  import { start } from "./start.js?v=2";
+  import { start } from "./start.js?v=3";
   start("screen.js");
 </script>
 </body>

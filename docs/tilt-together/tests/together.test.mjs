@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { fade } from "../blob.js";
-import { ROLES, SETTINGS, isId, randomCode } from "../config.js";
+import { MIC, ROLES, SETTINGS, isId, randomCode } from "../config.js";
+import { createNoteTracker, detectPitch, noteName } from "../pitch.js";
 import { createRoom, readTilt } from "../room.js";
 import { createBlobState, shapeFrom } from "../shape.js";
 import { FILES } from "../start.js";
@@ -103,6 +104,38 @@ test("the group can steer the blob into every zone", () => {
   };
   assert.deepEqual([goes(-1, 0), goes(1, 0), goes(0, -1), goes(0, 1), goes(0, 0)],
     ["left", "right", "top", "bottom", null]);
+});
+
+// A made-up recording: a tone with its overtones, at the sizes given.
+function tone(hz, harmonics, size = 0.2, rate = 48000) {
+  return Float32Array.from({ length: 4096 }, (_, i) => size * harmonics.reduce(
+    (sum, part, n) => sum + part * Math.sin(2 * Math.PI * hz * (n + 1) * i / rate + n), 0));
+}
+const pitchOf = (hz) => 440 * 2 ** ((hz - 69) / 12);
+
+test("hears every flute note, including ones with strong overtones", () => {
+  for (const harmonics of [[1], [1, 0.4, 0.2], [0.4, 1, 0.5]]) {
+    for (let midi = 60; midi <= 96; midi++) { // middle C up three octaves
+      const heard = detectPitch(tone(pitchOf(midi), harmonics), 48000, MIC).midi;
+      assert.equal(heard, midi, `${noteName(midi)} with ${harmonics}`);
+    }
+  }
+  assert.equal(detectPitch(tone(440, [1], 0.2, 44100), 44100, MIC).midi, 69);
+  assert.equal(noteName(69), "A4");
+});
+
+test("hears nothing in silence, a very quiet note or noise", () => {
+  let seed = 1;
+  const noise = Float32Array.from({ length: 4096 }, () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 0.4);
+  for (const samples of [new Float32Array(4096), tone(440, [1], 0.005), noise]) {
+    assert.equal(detectPitch(samples, 48000, MIC).midi, null);
+  }
+});
+
+test("a note must be steady before it counts", () => {
+  const track = createNoteTracker(3);
+  assert.deepEqual([69, 69, 69, 81, 69, 69, null, null, null].map(track),
+    [null, null, 69, 69, 69, 69, 69, 69, null]);
 });
 
 test("every script is checked for updates before a page starts", () => {

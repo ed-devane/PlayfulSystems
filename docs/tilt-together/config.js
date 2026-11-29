@@ -29,6 +29,19 @@ export const SOUND = {
   EDGE: 0.01,      // how far past a zone's edge ends its note, as a share of the screen
 };
 
+// The flute: which input to listen to, and how to read notes from it.
+export const MIC = {
+  DEVICE: "IN 01-02",  // part of the input's name (Behringer UMC 1820, inputs 1 and 2)
+  CHANNEL: 1,          // 1 is the first of that pair, 2 the second
+  MIN_HZ: 230,         // just under the flute's lowest note
+  MAX_HZ: 2400,        // just over its highest
+  HIGHPASS_HZ: 200,    // sound below this is filtered out
+  MIN_LEVEL: 0.008,    // quieter than this counts as silence
+  CONFIDENCE: 0.8,     // 0 to 1: raise to reject uncertain notes
+  HOLD: 3,             // readings in a row before a note counts
+  EVERY_MS: 30,        // time between readings
+};
+
 export const SETTINGS = {
   // Raise this by one and publish to give the screen a new QR code. Everyone then
   // has to scan again.

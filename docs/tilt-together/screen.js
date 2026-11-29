@@ -2,6 +2,7 @@
 
 import { drawBlob } from "./blob.js";
 import { ROLES, SETTINGS, isChannel, randomCode } from "./config.js";
+import { createFlute } from "./flute.js";
 import { openLink } from "./link.js";
 import { createRoom, readTilt } from "./room.js";
 import { createBlobState, shapeFrom } from "./shape.js";
@@ -14,6 +15,7 @@ const canvas = element("blob");
 const room = createRoom();
 const blob = createBlobState();
 const sound = createSound();
+const flute = createFlute();
 let zone = null; // the sound zone the blob is in
 let link = null;
 let lastFrame = 0;
@@ -67,6 +69,7 @@ function draw(time) {
   requestAnimationFrame(draw); // first, so one failed frame can't stop the rest
   const elapsed = time - lastFrame;
   lastFrame = time;
+  flute.update(time); // works before anyone has joined
   if (!started) return;
   blob.move(shapeFrom(room.values(), room.count()), elapsed / 1000);
   drawBlob(canvas, blob.state);
@@ -122,6 +125,7 @@ document.addEventListener("keydown", (event) => {
     else goFullScreen();
   }
   if (key === "q") element("panel").hidden = !element("panel").hidden;
+  if (key === "m") flute.toggle();
 });
 // Hide the mouse pointer on the projector once it stops moving.
 let pointerTimer;

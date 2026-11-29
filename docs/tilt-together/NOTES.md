@@ -41,6 +41,19 @@ group finds them. Left and right need two people; top and bottom need a third.
 **Click the laptop page once** or the browser keeps it silent. Sound comes from the
 laptop. Settings are in `config.js`.
 
+## Flute
+
+Press **M** on the laptop page to listen to the flute: a box in the top left shows
+the note, its pitch, a level bar and which input is in use. Press M again to stop.
+The browser asks for microphone permission the first time.
+
+- Flute microphone into **input 1** of the Behringer UMC 1820.
+- Set the gain so the level bar moves well when playing and drops when silent.
+- It follows **one note at a time**. Keep speakers away from the flute's microphone.
+- The pitch method is adapted from a participant's (Tina's) "Sound to Notes"
+  recording analyser, made with ChatGPT. Settings are `MIC` in `config.js`.
+- Not yet decided: what the notes do to the blob.
+
 ## Facilitator's key (don't project this)
 
 Jobs are handed out in this order, then round again.
@@ -80,6 +93,8 @@ shape.js                what each job does to the blob, and how it moves
 blob.js                 drawing it
 link.js                 messages through the relay
 zones.js, sound.js      where the notes are, and playing them
+mic.js, pitch.js        listening to the flute and naming the note
+flute.js                the flute readout on screen
 start.js, wake.js       loading current files; keeping screens awake
 styles.css
 tests/                  automatic checks
