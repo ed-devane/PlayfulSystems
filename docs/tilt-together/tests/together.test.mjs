@@ -11,7 +11,7 @@ import { createNoteTracker, detectPitch, noteName } from "../pitch.js";
 import { createRoom, readTilt } from "../room.js";
 import { createBlobState, createEnvelope, createTrail, shapeFrom } from "../shape.js";
 import { FILES } from "../start.js";
-import { createThreadNotes, readFall } from "../thread.js";
+import { createThreadNotes, noteEdges, readFall } from "../thread.js";
 import { zoneAt } from "../zones.js";
 
 const person = (n) => `person${String(n).padStart(2, "0")}`;
@@ -323,20 +323,28 @@ test("a bigger fall plays a higher note, from silence to the top", () => {
   assert.equal(hold5(0), null);
   assert.equal(hold5(THREAD.START - 0.5), null);
   const rising = [];
-  for (let percent = THREAD.START; percent <= 90; percent++) rising.push(hold(percent));
+  for (let percent = THREAD.START; percent <= 60; percent += 0.5) rising.push(hold5(percent));
   assert.deepEqual([...new Set(rising)], THREAD.NOTES);
   assert.equal(hold(THREAD.STOP - 1), null);
 });
 
 test("the thread's note doesn't flicker or jump on one odd reading", () => {
   const play = createThreadNotes();
-  const width = (THREAD.FULL - THREAD.START) / THREAD.NOTES.length;
-  const edge = THREAD.START + 3 * width;
+  const edge = noteEdges()[3];
   for (let i = 0; i < 5; i++) play(edge - 0.5);
   const heard = new Set();
-  for (let i = 0; i < 30; i++) heard.add(play(edge + (i % 2 ? 0.7 : -0.7)));
+  for (let i = 0; i < 30; i++) heard.add(play(edge + (i % 2 ? 0.4 : -0.4)));
   assert.equal(heard.size, 1);
   assert.equal(play(80), [...heard][0]); // a single spike is ignored
+});
+
+test("each higher note has a wider band than the one below", () => {
+  const edges = noteEdges();
+  const widths = edges.slice(1).map((edge, i) => edge - edges[i]);
+  assert.equal(edges[0], THREAD.START);
+  assert.ok(Math.abs(edges.at(-1) - THREAD.FULL) < 1e-9);
+  assert.equal(widths.length, THREAD.NOTES.length);
+  assert.ok(widths.every((width, i) => width > (i ? widths[i - 1] : 1.5)), widths.join(" "));
 });
 
 test("every script is checked for updates before a page starts", () => {

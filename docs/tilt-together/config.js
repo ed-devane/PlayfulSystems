@@ -107,8 +107,12 @@ export const THREAD = {
   NOTES: [52, 55, 57, 59, 62, 64, 67, 69, 71, 74, 76],
   START: 3,        // the fall (%) at which the lowest note starts
   STOP: 2,         // and below which it stops
-  FULL: 50,        // the top of the range: the highest note is just under this
-  HYSTERESIS: 1,   // how far past a note's edge before it changes, in %
+  FULL: 50,        // the top of the range: where the highest note's band ends
+  // A hand coming closer changes the reading faster and faster, so higher notes get
+  // wider bands. This is the lowest band's width in %: smaller leaves more room for
+  // the high notes. At 4.27 all the bands would be equal.
+  FIRST_BAND: 2,
+  HYSTERESIS: 0.2, // how far past a band before the note changes, as a share of it
   SMOOTH: 5,       // readings looked at, to ignore odd ones
   LOST_MS: 500,    // stop the note if readings stop for this long
   WAVE: "triangle",

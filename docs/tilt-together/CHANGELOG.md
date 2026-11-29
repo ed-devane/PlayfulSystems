@@ -2,6 +2,7 @@
 
 ## 29 Nov 2026
 
+- Higher thread notes have wider bands, so they are easier to separate.
 - Thread notes now cover a fall of 3% to 50%.
 - Press L on the laptop to mute the zone loops, leaving the thread audible.
 - Press T on the laptop to play E minor pentatonic notes from the conductive thread.

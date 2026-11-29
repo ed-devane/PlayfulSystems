@@ -101,7 +101,9 @@ which port the first time. Close any serial monitor first.
 - The harder or wider the touch, the **higher the note**: E minor pentatonic from
   E3 to E5, played by the laptop. A box in the bottom left shows the note and %.
 - Notes start at a 3% fall and reach the top just under 50%, so a hand **near** the
-  snare drum can play them. `THREAD` in `config.js` sets this.
+  snare drum can play them. Higher notes have **wider bands** (2% for the lowest,
+  about 6.5% for the highest), because the reading changes faster as a hand gets
+  close. `THREAD` in `config.js` sets this.
 - Not yet decided: whether it should affect the blobs. Sound from speakers may reach
   the flute microphone and be heard as flute.
 
