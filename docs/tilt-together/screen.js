@@ -5,12 +5,16 @@ import { ROLES, SETTINGS, isChannel, randomCode } from "./config.js";
 import { openLink } from "./link.js";
 import { createRoom, readTilt } from "./room.js";
 import { createBlobState, shapeFrom } from "./shape.js";
+import { createSound } from "./sound.js";
 import { keepAwake } from "./wake.js";
+import { zoneAt } from "./zones.js";
 
 const element = (id) => document.getElementById(id);
 const canvas = element("blob");
 const room = createRoom();
 const blob = createBlobState();
+const sound = createSound();
+let zone = null; // the sound zone the blob is in
 let link = null;
 let lastFrame = 0;
 let started = false; // true once someone has joined
@@ -66,6 +70,14 @@ function draw(time) {
   if (!started) return;
   blob.move(shapeFrom(room.values(), room.count()), elapsed / 1000);
   drawBlob(canvas, blob.state);
+  zone = zoneAt(blob.state.x, blob.state.y, zone);
+  sound.play(zone);
+}
+
+// Sound needs one click or key press first. The hint stays until it has worked.
+function enableSound() {
+  sound.unlock();
+  setTimeout(() => element("sound-hint").hidden = sound.ready(), 200);
 }
 
 // The picture is all soft edges, so one canvas pixel per page pixel is plenty.
@@ -117,6 +129,13 @@ document.addEventListener("mousemove", () => {
   document.body.classList.remove("still");
   clearTimeout(pointerTimer);
   pointerTimer = setTimeout(() => document.body.classList.add("still"), 2000);
+});
+
+document.addEventListener("pointerdown", enableSound);
+document.addEventListener("keydown", enableSound);
+// Drawing stops in a hidden window, so stop the sound too.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) sound.play(null);
 });
 
 window.addEventListener("resize", fitCanvas); // also when full screen starts or ends

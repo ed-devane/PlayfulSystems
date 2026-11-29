@@ -11,6 +11,24 @@ export const ROLES = [
   { job: "softness", axis: "roll",  name: "Yellow", colour: "#ffe03d" },
 ];
 
+// Sound: the screen is divided into a grid, and a note plays while the middle of
+// the blob is inside one of these zones. Columns and rows count from 0, from the
+// top left; [first, last]. Notes are from C major pentatonic, octave 2.
+export const GRID = { columns: 5, rows: 4 };
+export const ZONES = [
+  { name: "top",    note: "G2", hz: 98.0,  columns: [2, 2], rows: [0, 0] },
+  { name: "left",   note: "D2", hz: 73.42, columns: [0, 0], rows: [1, 2] },
+  { name: "right",  note: "E2", hz: 82.41, columns: [4, 4], rows: [1, 2] },
+  { name: "bottom", note: "C2", hz: 65.41, columns: [2, 2], rows: [3, 3] },
+];
+export const SOUND = {
+  WAVE: "sawtooth",
+  ATTACK_S: 0.2,   // fade in, seconds
+  RELEASE_S: 0.6,  // fade out, seconds
+  LEVEL: 0.25,     // loudness of a note, 0 to 1
+  EDGE: 0.01,      // how far past a zone's edge ends its note, as a share of the screen
+};
+
 export const SETTINGS = {
   // Degrees of tilt that reach full effect, either way from flat.
   ROLL_RANGE: 60,

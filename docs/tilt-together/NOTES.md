@@ -11,6 +11,25 @@ The multi-person version of [Tilt Colour](../tilt-colour/NOTES.md). Everyone sha
 Each person is given a job and a colour automatically. Their phone shows the colour
 but **not** the job: they find out by moving and watching the screen.
 
+## Sound
+
+The screen is a grid, 5 across and 4 down. A saw wave plays while the **middle of
+the blob** is in one of four zones, fading in over 200 ms and out over 600 ms.
+
+| Zone | Grid squares | Note |
+|---|---|---|
+| Top middle | Column 3, top row | G2 |
+| Middle left | Column 1, both middle rows | D2 |
+| Middle right | Column 5, both middle rows | E2 |
+| Bottom middle | Column 3, bottom row | C2 |
+
+Notes are from C major pentatonic. With four rows there is no single middle row,
+so the side zones cover both middle ones. The zones are not drawn on screen: the
+group finds them. Left and right need two people; top and bottom need a third.
+
+**Click the laptop page once** or the browser keeps it silent. Sound comes from the
+laptop. Settings are in `config.js`.
+
 ## Facilitator's key (don't project this)
 
 Jobs are handed out in this order, then round again.
@@ -49,6 +68,7 @@ room.js                 who has joined, their jobs, and the averages
 shape.js                what each job does to the blob, and how it moves
 blob.js                 drawing it
 link.js                 messages through the relay
+zones.js, sound.js      where the notes are, and playing them
 start.js, wake.js       loading current files; keeping screens awake
 styles.css
 tests/                  automatic checks

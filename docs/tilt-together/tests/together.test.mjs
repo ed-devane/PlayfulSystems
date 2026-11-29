@@ -8,6 +8,7 @@ import { ROLES, SETTINGS, isId, randomCode } from "../config.js";
 import { createRoom, readTilt } from "../room.js";
 import { createBlobState, shapeFrom } from "../shape.js";
 import { FILES } from "../start.js";
+import { zoneAt } from "../zones.js";
 
 const person = (n) => `person${String(n).padStart(2, "0")}`;
 const rest = { hue: 0, across: 0, updown: 0, size: 0, stretch: 0, softness: 0 };
@@ -76,6 +77,32 @@ test("the blob settles on its target, and the edge fades to nothing", () => {
   for (let i = 0; i < 300; i++) blob.move(target, 1 / 60);
   for (const key of Object.keys(target)) assert.ok(Math.abs(blob.state[key] - target[key]) < 0.001, key);
   assert.equal(fade(1, 0.58), 0);
+});
+
+test("finds the four sound zones on a 5 by 4 grid", () => {
+  assert.equal(zoneAt(0.5, 0.1), "top");
+  assert.equal(zoneAt(0.5, 0.9), "bottom");
+  for (const y of [0.3, 0.5, 0.7]) {
+    assert.equal(zoneAt(0.1, y), "left");
+    assert.equal(zoneAt(0.9, y), "right");
+  }
+  for (const [x, y] of [[0.5, 0.5], [0.1, 0.1], [0.9, 0.9], [0.3, 0.1], [0.21, 0.5]]) {
+    assert.equal(zoneAt(x, y), null, `${x} ${y}`);
+  }
+});
+
+test("a playing zone is held at its edge", () => {
+  assert.equal(zoneAt(0.205, 0.5, "left"), "left");
+  assert.equal(zoneAt(0.22, 0.5, "left"), null);
+});
+
+test("the group can steer the blob into every zone", () => {
+  const goes = (across, updown) => {
+    const { x, y } = shapeFrom({ ...rest, across, updown }, 4);
+    return zoneAt(x, y);
+  };
+  assert.deepEqual([goes(-1, 0), goes(1, 0), goes(0, -1), goes(0, 1), goes(0, 0)],
+    ["left", "right", "top", "bottom", null]);
 });
 
 test("every script is checked for updates before a page starts", () => {
