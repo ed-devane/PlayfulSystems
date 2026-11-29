@@ -13,6 +13,6 @@ struct TouchDetector {
     const float amount = fall(value);
     if (!touched && amount > TOUCH_ON) touched = true;
     else if (touched && amount < TOUCH_OFF) touched = false;
-    if (amount < DRIFT_BELOW) resting += (value - resting) * DRIFT;
+    resting += (value - resting) * (amount < TOUCH_OFF ? DRIFT : DRIFT_HELD);
   }
 };

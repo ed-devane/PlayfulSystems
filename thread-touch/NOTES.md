@@ -34,8 +34,17 @@ near touch. With nothing on D4 it read about 1960.
 The Tilt Together laptop page turns the fall into notes: press **T** there (see
 `docs/tilt-together/NOTES.md`). It reads the same lines the serial monitor shows, so
 **keep their format**, and close the monitor first. Readings are now sent about every
-30 ms. The resting value only follows slow changes while the fall is under 10%, so a
-light touch isn't gradually forgotten.
+30 ms. The resting value follows slow changes while the fall is under 2%, and only very
+slowly above that, so a hand held nearby isn't quickly forgotten.
+
+## Snare drum as the sensor (29 Nov 2026)
+
+The thread now runs to a **snare drum**. A hand near it gave a fall of about 9%,
+two people about 15%. The note range was changed to **3% to 50%**. At this
+sensitivity, reset the board (**EN** button) with nobody near the drum.
+
+Measured with nobody near the drum: resting value about 366, fall varying from
+-0.4% to 0.9% over 14 seconds, so well clear of the 3% start.
 
 ## Use
 

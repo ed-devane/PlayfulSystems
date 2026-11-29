@@ -35,7 +35,7 @@ void loop() {
 
   const float value = readThread();
   detector.update(value);
-  Serial.printf("value %6.1f   resting %6.1f   fall %4.0f%%   %s\n", value, detector.resting,
+  Serial.printf("value %6.1f   resting %6.1f   fall %5.1f%%   %s\n", value, detector.resting,
                 detector.fall(value) * 100, detector.touched ? "TOUCHED" : "-");
   delay(REPORT_MS);
 }
