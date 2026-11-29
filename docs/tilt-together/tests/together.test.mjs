@@ -4,13 +4,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { body, fade, tint } from "../blob.js";
-import { JOBS, LOUDNESS, MIC, PAIR, PHRASE, RINGS, ROLES, SETTINGS, ZONES, isId, randomCode } from "../config.js";
+import { JOBS, LOUDNESS, MIC, PAIR, PHRASE, RINGS, ROLES, SETTINGS, THREAD, ZONES, isId, randomCode } from "../config.js";
 import { createDuo, createHeldNote, overlapping } from "../duo.js";
 import { tidyPhrase } from "../phrase.js";
 import { createNoteTracker, detectPitch, noteName } from "../pitch.js";
 import { createRoom, readTilt } from "../room.js";
 import { createBlobState, createEnvelope, createTrail, shapeFrom } from "../shape.js";
 import { FILES } from "../start.js";
+import { createThreadNotes, readFall } from "../thread.js";
 import { zoneAt } from "../zones.js";
 
 const person = (n) => `person${String(n).padStart(2, "0")}`;
@@ -297,6 +298,43 @@ test("a change in loudness travels from the middle to the edge as a ring", () =>
   assert.ok(trail.at(0.55).value > 0.9);
   run(0, 2);
   for (const delay of [0, 0.5, RINGS.TRAIL_S]) assert.equal(trail.at(delay).value, 0);
+});
+
+test("reads the thread board's lines", () => {
+  assert.equal(readFall("value  724.0   resting 1156.6   fall   38%   TOUCHED"), 38);
+  assert.equal(readFall("value 1160.0   resting 1156.6   fall   -0%   -"), -0);
+  for (const other of ["Resting value 1156.6 on GPIO4.", "", "lue 12 fall 3%"]) {
+    assert.equal(readFall(other), null, other);
+  }
+});
+
+test("the thread's notes are E minor pentatonic, rising", () => {
+  const names = THREAD.NOTES.map(noteName);
+  assert.ok(names.every((name) => "EGABD".includes(name[0])), names.join(" "));
+  assert.deepEqual([names[0], names.at(-1)], ["E3", "E5"]);
+  assert.ok(THREAD.NOTES.every((midi, i) => i === 0 || midi > THREAD.NOTES[i - 1]));
+});
+
+test("a bigger fall plays a higher note, from silence to the top", () => {
+  const play = createThreadNotes();
+  const hold = (percent) => [1, 2, 3].map(() => play(percent)).at(-1);
+  assert.equal(hold(5), null);
+  assert.equal(hold(THREAD.START - 1), null);
+  const rising = [];
+  for (let percent = THREAD.START; percent <= 90; percent++) rising.push(hold(percent));
+  assert.deepEqual([...new Set(rising)], THREAD.NOTES);
+  assert.equal(hold(THREAD.STOP - 1), null);
+});
+
+test("the thread's note doesn't flicker or jump on one odd reading", () => {
+  const play = createThreadNotes();
+  const width = (THREAD.FULL - THREAD.START) / THREAD.NOTES.length;
+  const edge = THREAD.START + 3 * width;
+  for (let i = 0; i < 3; i++) play(edge - 1);
+  const heard = new Set();
+  for (let i = 0; i < 30; i++) heard.add(play(edge + (i % 2 ? 1 : -1)));
+  assert.equal(heard.size, 1);
+  assert.equal(play(80), [...heard][0]); // a single spike is ignored
 });
 
 test("every script is checked for updates before a page starts", () => {

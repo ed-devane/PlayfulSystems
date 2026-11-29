@@ -9,6 +9,7 @@ import { createRoom, readTilt } from "./room.js";
 import { createEnvelope, createTrail, shapeFrom } from "./shape.js";
 import { createSound } from "./sound.js";
 import { loadPhrases } from "./store.js";
+import { createThread } from "./thread-box.js";
 import { keepAwake } from "./wake.js";
 import { zoneAt } from "./zones.js";
 
@@ -19,6 +20,8 @@ const duo = createDuo();
 const heldNote = createHeldNote();
 const sound = createSound();
 const flute = createFlute(sound);
+// Quiet while recording, so it isn't captured with the flute.
+const thread = createThread((midi) => sound.note(flute.recording() ? null : midi));
 const envelope = createEnvelope();
 const trail = createTrail();
 let zones = []; // the sound zone each blob is in
@@ -146,6 +149,7 @@ document.addEventListener("keydown", (event) => {
   }
   if (key === "q") element("panel").hidden = !element("panel").hidden;
   if (key === "m") flute.toggle();
+  if (key === "t") thread.toggle();
   const zoneToRecord = ZONES.find((each) => each.key === key);
   if (zoneToRecord) flute.record(zoneToRecord);
 });
@@ -161,7 +165,9 @@ document.addEventListener("pointerdown", enableSound);
 document.addEventListener("keydown", enableSound);
 // Drawing stops in a hidden window, so stop the sound too.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) sound.play([]);
+  if (!document.hidden) return;
+  sound.play([]);
+  thread.quiet();
 });
 
 loadPhrases()

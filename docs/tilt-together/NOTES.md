@@ -89,6 +89,19 @@ Recording again replaces it. Zones go quiet during a recording.
 Phrases are saved **only in this browser on this laptop** (they survive a reload),
 and are not uploaded anywhere.
 
+## Conductive thread
+
+Press **T** on the laptop page to connect the thread (ESP32 plugged into the laptop;
+firmware and wiring in [`thread-touch/`](../../thread-touch/NOTES.md)). Chrome asks
+which port the first time. Close any serial monitor first.
+
+- The harder or wider the touch, the **higher the note**: E minor pentatonic from
+  E3 to E5, played by the laptop. A box in the bottom left shows the note and %.
+- Notes start at a 25% fall and reach the top at about 80%. `THREAD` in
+  `config.js` sets this.
+- Not yet decided: whether it should affect the blobs. Sound from speakers may reach
+  the flute microphone and be heard as flute.
+
 ## Facilitator's key (don't project this)
 
 | Phone shows | Blob (starts) | Controls | Movement |
@@ -130,6 +143,8 @@ phone.html, phone.js    the phone page
 config.js               jobs, colours and settings
 room.js                 who has joined, their jobs, and the averages
 duo.js                  joining and splitting the two blobs
+serial.js, thread.js    reading the thread over USB, and turning it into notes
+thread-box.js           the thread box on screen
 shape.js                what each job does to the blob, and how it moves
 blob.js                 drawing it
 link.js                 messages through the relay

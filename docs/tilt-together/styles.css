@@ -25,7 +25,11 @@ body.screen.still { cursor: none; }
 #blob { position: fixed; inset: 0; width: 100%; height: 100%; }
 #flute { position: fixed; top: 0; left: 0; margin: .6rem; padding: .6rem .9rem; width: 14rem;
          background: #000a; color: #fff; border: 1px solid #fff4; border-radius: .6rem; }
-#note { display: block; font-size: 3rem; line-height: 1.1; }
+#note, #thread-note { display: block; font-size: 3rem; line-height: 1.1; }
+#thread { position: fixed; bottom: 0; left: 0; margin: .6rem; padding: .6rem .9rem; width: 14rem;
+          background: #000a; color: #fff; border: 1px solid #fff4; border-radius: .6rem; }
+#thread small { display: block; opacity: .75; }
+#thread-level { height: 100%; width: 0; background: #ff9130; }
 #flute small { display: block; opacity: .75; margin-top: .3rem; }
 #flute #take { opacity: 1; }
 #flute.recording { border-color: #ff4d4d; background: #500a; }

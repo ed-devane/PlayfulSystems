@@ -99,6 +99,25 @@ export const RINGS = {
   LIGHT_SWING: 60,  // how far it brightens or darkens
 };
 
+// The conductive thread, played from an ESP32 plugged into the laptop.
+export const THREAD = {
+  USB_VENDORS: [0x1a86, 0x10c4], // the USB chips on ESP32 boards (CH9102/CH340, CP2102)
+  BAUD: 115200,
+  // E minor pentatonic over two octaves, E3 to E5, lowest first (MIDI numbers)
+  NOTES: [52, 55, 57, 59, 62, 64, 67, 69, 71, 74, 76],
+  START: 25,       // the fall (%) at which the lowest note starts
+  STOP: 18,        // and below which it stops
+  FULL: 80,        // the fall at which the highest note is well reached
+  HYSTERESIS: 1.5, // how far past a note's edge before it changes, in %
+  SMOOTH: 3,       // readings looked at, to ignore a single odd one
+  LOST_MS: 500,    // stop the note if readings stop for this long
+  WAVE: "triangle",
+  LEVEL: 0.3,
+  ATTACK_S: 0.03,
+  RELEASE_S: 0.25,
+  GLIDE_S: 0.015,  // slide between notes
+};
+
 export const SETTINGS = {
   // Raise this by one and publish to give the screen a new QR code. Everyone then
   // has to scan again.

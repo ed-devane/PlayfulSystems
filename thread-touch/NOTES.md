@@ -29,6 +29,14 @@ lines in `platformio.ini` and the file in `compat/` work round it.
 Some moments read in between (around 800, a fall of about 28%), possibly a light or
 near touch. With nothing on D4 it read about 1960.
 
+## Playing notes
+
+The Tilt Together laptop page turns the fall into notes: press **T** there (see
+`docs/tilt-together/NOTES.md`). It reads the same lines the serial monitor shows, so
+**keep their format**, and close the monitor first. Readings are now sent about every
+30 ms. The resting value only follows slow changes while the fall is under 10%, so a
+light touch isn't gradually forgotten.
+
 ## Use
 
 From this folder, on this laptop:

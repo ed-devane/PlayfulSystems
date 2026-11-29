@@ -2,6 +2,7 @@
 
 ## 29 Nov 2026
 
+- Press T on the laptop to play E minor pentatonic notes from the conductive thread.
 - Two blobs, five controls each. They join after overlapping for 1 second, and a
   flute note held for 2 seconds splits them. Softness is no longer a phone control.
 - The flute now also changes the blob's size, follows its envelope more quickly, and

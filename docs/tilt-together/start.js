@@ -2,7 +2,7 @@
 // every one is current: otherwise an update can half-load, leaving a black screen.
 // Anything that goes wrong is shown on the page.
 //
-// Both pages load this as "start.js?v=7". Raise that number if this file changes.
+// Both pages load this as "start.js?v=8". Raise that number if this file changes.
 
 // Every script the pages use (a test checks that none is missing).
 export const FILES = [
@@ -10,6 +10,7 @@ export const FILES = [
   "zones.js", "sound.js",
   "pitch.js", "mic.js", "flute.js",
   "phrase.js", "store.js", "duo.js",
+  "thread.js", "serial.js", "thread-box.js",
   "screen.js", "phone.js",
 ];
 
