@@ -1,20 +1,27 @@
 # Tilt Together: notes
 
 The multi-person version of [Tilt Colour](../tilt-colour/NOTES.md). Everyone shapes
-**one blob** on a projector from their own phone.
+**two blobs** on a projector from their own phone.
 
 - Screen (laptop): https://ed-devane.github.io/PlayfulSystems/tilt-together/
 - Phones: scan the QR code on that page.
 
 ## The idea
 
-Each person is given a job and a colour automatically. Their phone shows the colour
-but **not** the job: they find out by moving and watching the screen.
+There are **two blobs**. Each person is given one control on one blob, and a colour,
+automatically. Their phone shows the colour but **not** the control or the blob:
+they find out by moving and watching the screen.
+
+- **Joining:** if the blobs overlap for more than 1 second, they become one. The
+  joined blob follows everyone: people with the same control are averaged.
+- **Splitting:** a flute note held for 2 seconds splits them. They are pushed apart,
+  and can't rejoin for 4 seconds (plus the 1 second of overlap).
+- Settings are `PAIR` in `config.js`.
 
 ## QR code
 
 The large code stays in the middle of the screen until **10 people** are joined, then
-shrinks to the bottom right corner. The blob moves and plays behind it meanwhile.
+shrinks to the bottom right corner. The blobs move and play behind it meanwhile.
 With fewer than 10, press **Q** to hide it. The number is `QR_BIG_UNTIL` in `config.js`.
 
 ## Starting afresh
@@ -25,7 +32,7 @@ laptop page is reloaded it makes a new QR code, and old phones are no longer hea
 ## Sound
 
 The screen is a grid, 5 across and 4 down. A saw wave plays while the **middle of
-the blob** is in one of four zones, fading in over 200 ms and out over 600 ms.
+a blob** is in one of four zones, fading in over 200 ms and out over 600 ms.
 
 | Zone | Grid squares | Note |
 |---|---|---|
@@ -36,7 +43,7 @@ the blob** is in one of four zones, fading in over 200 ms and out over 600 ms.
 
 Notes are from C major pentatonic. With four rows there is no single middle row,
 so the side zones cover both middle ones. The zones are not drawn on screen: the
-group finds them. Left and right need two people; top and bottom need a third.
+group finds them. Two blobs in different zones play two sounds at once.
 
 **Click the laptop page once** or the browser keeps it silent. Sound comes from the
 laptop. Settings are in `config.js`.
@@ -59,8 +66,9 @@ The browser asks for microphone permission the first time.
 - **Rings of colour** move out from the middle, tracing fades and wobbles in the
   sound over the last 1.2 seconds. The hue the phones choose is still the starting
   point; in silence it is the only colour. Strength is `RINGS` in `config.js`.
-- With the microphone on, the blob shows even before anyone has joined.
-- The notes (pitch) don't affect the blob.
+- With the microphone on, the blobs show even before anyone has joined.
+- Which note is played makes no difference. Holding one for 2 seconds splits a
+  joined blob.
 
 ### Recording phrases for the zones
 
@@ -74,7 +82,7 @@ With the microphone on (M), press a number to record, and a number again to stop
 | 3 | Bottom middle |
 | 4 | Middle left |
 
-The phrase replaces that zone's saw wave note. It loops while the blob is there,
+The phrase replaces that zone's saw wave note. It loops while a blob is there,
 starting from the beginning each time. Silence is trimmed and the level evened out.
 Recording again replaces it. Zones go quiet during a recording.
 
@@ -83,26 +91,31 @@ and are not uploaded anywhere.
 
 ## Facilitator's key (don't project this)
 
-Jobs are handed out in this order, then round again.
-
-| Order | Phone shows | Controls | Movement |
+| Phone shows | Blob (starts) | Controls | Movement |
 |---|---|---|---|
-| 1 | Pink | Blob's colour | Roll left or right |
-| 2 | Blue | Side to side | Roll left or right |
-| 3 | Green | Up and down | Tip: top edge away is up |
-| 4 | Orange | Size | Tip: top edge towards you is bigger |
-| 5 | Purple | Stretch | Roll left is tall, right is wide |
-| 6 | Yellow | Softness | Roll left is solid, right is hazy |
+| Blue | 1 (left) | Side to side | Roll left or right |
+| Green | 1 (left) | Up and down | Tip: top edge away is up |
+| Pink | 1 (left) | Colour | Roll left or right |
+| Orange | 1 (left) | Size | Tip: top edge towards you is bigger |
+| Purple | 1 (left) | Stretch | Roll left is tall, right is wide |
+| Yellow | 2 (right) | Side to side | Roll left or right |
+| Red | 2 (right) | Up and down | Tip: top edge away is up |
+| Turquoise | 2 (right) | Colour | Roll left or right |
+| Grey | 2 (right) | Size | Tip: top edge towards you is bigger |
+| Brown | 2 (right) | Stretch | Roll left is tall, right is wide |
 
-- People sharing a job are **averaged**, so they have to cooperate.
-- A job nobody has rests in the middle.
-- The blob grows a little with each person.
+- Jobs are picked **at random**, keeping the blobs even. Side to side and up and
+  down are handed out first, so a small group can still steer.
+- With 10 people each has their own control. More than 10 share, and are averaged.
+- A job nobody has rests in the middle. A blob grows a little with each person.
 - A phone not heard for 6 seconds drops out. Coming back within 10 minutes (same
   tab) gives the same job, as long as the laptop page hasn't been reloaded.
 
 ## Decisions (29 Nov 2026)
 
-- One shared blob, not one each.
+- At first one shared blob. Changed to two, with five controls each, because ten
+  people sharing six controls felt confusing.
+- Softness was dropped as a phone control, since the flute now controls the blur.
 - Jobs and colours are assigned automatically, so discovering your effect is part
   of the activity.
 - A separate page, so the single-phone Tilt Colour demo keeps working.
@@ -116,6 +129,7 @@ index.html, screen.js   the laptop page
 phone.html, phone.js    the phone page
 config.js               jobs, colours and settings
 room.js                 who has joined, their jobs, and the averages
+duo.js                  joining and splitting the two blobs
 shape.js                what each job does to the blob, and how it moves
 blob.js                 drawing it
 link.js                 messages through the relay

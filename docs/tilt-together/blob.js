@@ -56,10 +56,10 @@ const evenly = (count) => Array.from({ length: count + 1 }, (_, i) => i / count)
 export function drawBlob(canvas, { x, y, hue, size, stretch, softness }, loudness = 0, trail = null) {
   const { width, height } = canvas;
   const context = canvas.getContext("2d");
-  context.clearRect(0, 0, width, height);
   const radius = size * (1 + LOUDNESS.SIZE_BOOST * loudness) * Math.min(width, height);
 
   context.save();
+  context.globalCompositeOperation = "screen"; // colours mix where blobs cross
   context.translate(x * width, y * height);
   context.scale(stretch, 1 / stretch);
 
@@ -72,6 +72,7 @@ export function drawBlob(canvas, { x, y, hue, size, stretch, softness }, loudnes
   });
 
   // The highlight faces a lamp at the top middle of the screen.
+  context.globalCompositeOperation = "source-over";
   const shineX = (0.5 - x) * radius * 0.45 - radius * 0.08;
   const shineY = -(0.12 + y * 0.18) * radius;
   glow(context, shineX, shineY, radius * 0.5, evenly(STOPS), (d) =>

@@ -2,6 +2,8 @@
 
 ## 29 Nov 2026
 
+- Two blobs, five controls each. They join after overlapping for 1 second, and a
+  flute note held for 2 seconds splits them. Softness is no longer a phone control.
 - The flute now also changes the blob's size, follows its envelope more quickly, and
   sends rings of colour out from the middle.
 - The louder the flute, the sharper the blob.

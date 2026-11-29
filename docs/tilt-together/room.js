@@ -1,6 +1,6 @@
-// Who has joined, which job each was given, and what they add up to.
+// Who has joined, which job on which blob each was given, and what they add up to.
 
-import { ROLES, SETTINGS, isId } from "./config.js";
+import { JOBS, ROLES, SETTINGS, isId } from "./config.js";
 
 const limit = (value) => Math.min(1, Math.max(-1, value));
 
@@ -14,17 +14,27 @@ export function readTilt(text) {
   return { id, roll, pitch };
 }
 
-export function createRoom() {
+export function createRoom(random = Math.random) {
   const people = new Map(); // id -> { role, roll, pitch, heard }
 
   const isHere = (person, now) => now - person.heard < SETTINGS.SILENT_MS;
   const here = (now) => [...people.values()].filter((person) => isHere(person, now));
+  const onBlob = (list, blob) => blob === null
+    ? list : list.filter((person) => ROLES[person.role].blob === blob);
 
-  // The job with the fewest people on it; the earliest in the list if tied.
-  function freestRole(now) {
-    const counts = ROLES.map(() => 0);
-    for (const person of here(now)) counts[person.role]++;
-    return counts.indexOf(Math.min(...counts));
+  // A job picked by chance from those with the fewest people, keeping the blobs
+  // even. Moving jobs go out first, so a small group can still steer.
+  function freeRole(now) {
+    const present = here(now);
+    const counts = ROLES.map((_, index) => present.filter((p) => p.role === index).length);
+    const keepLowest = (list, score) => {
+      const lowest = Math.min(...list.map(score));
+      return list.filter((index) => score(index) === lowest);
+    };
+    let choices = keepLowest([...ROLES.keys()], (index) => counts[index]);
+    choices = keepLowest(choices, (index) => onBlob(present, ROLES[index].blob).length);
+    choices = keepLowest(choices, (index) => (ROLES[index].moves ? 0 : 1));
+    return choices[Math.floor(random() * choices.length)];
   }
 
   return {
@@ -36,12 +46,13 @@ export function createRoom() {
       const known = people.get(id);
       const wasHere = known !== undefined && isHere(known, now);
       if (!wasHere && here(now).length >= SETTINGS.MAX_PEOPLE) return null;
-      const role = known?.role ?? freestRole(now);
+      const role = known?.role ?? freeRole(now);
       people.set(id, { role, roll, pitch, heard: now });
       return wasHere ? "moved" : "joined";
     },
 
-    count: (now = Date.now()) => here(now).length,
+    // How many are present, on one blob or (null) altogether.
+    count: (now = Date.now(), blob = null) => onBlob(here(now), blob).length,
 
     // { id: role number } for everyone present, to tell the phones.
     assignments(now = Date.now()) {
@@ -49,15 +60,16 @@ export function createRoom() {
         [...people].filter(([, person]) => isHere(person, now)).map(([id, p]) => [id, p.role]));
     },
 
-    // One value from -1 to 1 for each job: the average of the people on it.
-    // A job nobody has rests at 0.
-    values(now = Date.now()) {
-      const present = here(now);
-      return Object.fromEntries(ROLES.map((role, index) => {
-        const range = role.axis === "roll" ? SETTINGS.ROLL_RANGE : SETTINGS.PITCH_RANGE;
-        const readings = present.filter((p) => p.role === index).map((p) => limit(p[role.axis] / range));
+    // One value from -1 to 1 for each job: the average of the people on it, for
+    // one blob or (null) for both together. A job nobody has rests at 0.
+    values(now = Date.now(), blob = null) {
+      const present = onBlob(here(now), blob);
+      return Object.fromEntries(JOBS.map(({ job, axis }) => {
+        const range = axis === "roll" ? SETTINGS.ROLL_RANGE : SETTINGS.PITCH_RANGE;
+        const readings = present.filter((p) => ROLES[p.role].job === job)
+          .map((p) => limit(p[axis] / range));
         const total = readings.reduce((sum, value) => sum + value, 0);
-        return [role.job, readings.length ? total / readings.length : 0];
+        return [job, readings.length ? total / readings.length : 0];
       }));
     },
   };

@@ -1,15 +1,38 @@
 // All the settings in one place. The laptop page and the phone page share them.
 
-// What a person can be given, in the order they are handed out. "axis" is the
-// tilt that works it. The colour and name are what their phone shows.
-export const ROLES = [
-  { job: "hue",      axis: "roll",  name: "Pink",   colour: "#ff4fa3" },
-  { job: "across",   axis: "roll",  name: "Blue",   colour: "#3f7cff" },
-  { job: "updown",   axis: "pitch", name: "Green",  colour: "#2fd06b" },
-  { job: "size",     axis: "pitch", name: "Orange", colour: "#ff9130" },
-  { job: "stretch",  axis: "roll",  name: "Purple", colour: "#a463ff" },
-  { job: "softness", axis: "roll",  name: "Yellow", colour: "#ffe03d" },
+// What can be controlled on a blob. "axis" is the tilt that works it. The ones that
+// move a blob are handed out first.
+export const JOBS = [
+  { job: "across",  axis: "roll",  moves: true },
+  { job: "updown",  axis: "pitch", moves: true },
+  { job: "hue",     axis: "roll" },
+  { job: "size",    axis: "pitch" },
+  { job: "stretch", axis: "roll" },
 ];
+
+// What each person's phone shows: the first five are on blob 1, the rest on blob 2.
+// The phone doesn't say which blob or which job.
+const LOOKS = [
+  ["Blue", "#3f7cff"], ["Green", "#2fd06b"], ["Pink", "#ff4fa3"], ["Orange", "#ff9130"],
+  ["Purple", "#a463ff"], ["Yellow", "#ffe03d"], ["Red", "#ff4040"],
+  ["Turquoise", "#25d6d6"], ["Grey", "#9aa3ab"], ["Brown", "#a9714b"],
+];
+export const ROLES = LOOKS.map(([name, colour], i) => (
+  { ...JOBS[i % JOBS.length], blob: Math.floor(i / JOBS.length), name, colour }));
+
+// The two blobs, and how they join and split.
+export const PAIR = {
+  HOMES: [0.3, 0.7],      // where each rests, across the screen
+  HUE_OFFSETS: [0, 150],  // so they start in different colours
+  SIZE: 0.27,             // size of each while apart
+  REACH: 0.75,            // how close counts as overlapping: 1 is just touching
+  MERGE_S: 1,             // overlapping this long joins them
+  SPLIT_NOTE_S: 2,        // a note held this long splits them
+  SPLIT_LOUDNESS: 0.15,   // quieter than this doesn't count towards it (0 to 1)
+  NOTE_GAP_S: 0.15,       // a break shorter than this doesn't end the note
+  PUSH: 0.18,             // how far each is pushed aside after a split
+  SETTLE_S: 4,            // the push fades over this long, and they can't rejoin meanwhile
+};
 
 // Sound: the screen is divided into a grid, and a note plays while the middle of
 // the blob is inside one of these zones. Columns and rows count from 0, from the
@@ -86,7 +109,7 @@ export const SETTINGS = {
   PITCH_RANGE: 45,
 
   // The blob with everything at rest
-  SIZE: 0.38,        // radius to where it vanishes, as a share of the screen's short side
+  SIZE: 0.38,        // radius of the joined blob, as a share of the screen's short side
   SOFTNESS: 0.36,    // Gaussian blur: bigger is hazier, smaller is more solid
   LIGHTNESS: 50,
   SHINE: 0.55,       // highlight that makes it look round, 0 to 1
@@ -95,7 +118,6 @@ export const SETTINGS = {
   TRAVEL: 0.75,        // share of the screen the centre can cover
   SIZE_SWING: 0.7,
   STRETCH_SWING: 0.8,
-  SOFTNESS_SWING: 0.7,
 
   // It grows a little with each person, so you can see someone arrive.
   GROWTH_PER_PERSON: 0.05,

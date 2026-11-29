@@ -6,7 +6,7 @@ import { SOUND, ZONES } from "./config.js";
 export function createSound() {
   let context = null;
   const phrases = new Map(); // zone name -> recording
-  let voice = null; // what is sounding now: { name, source, volume }
+  const voices = new Map(); // what is sounding now: zone name -> { source, volume }
 
   // Fades from wherever the volume is now, so a half-finished fade doesn't click.
   function fade(volume, level, seconds) {
@@ -27,7 +27,7 @@ export function createSound() {
     source.connect(volume).connect(context.destination);
     source.start(); // a phrase always starts from its beginning
     fade(volume.gain, buffer ? SOUND.PHRASE_LEVEL : SOUND.LEVEL, SOUND.ATTACK_S);
-    return { name, source, volume };
+    return { source, volume };
   }
 
   function end({ source, volume }) {
@@ -46,17 +46,24 @@ export function createSound() {
       }
     },
     ready: () => context?.state === "running",
-    // name: the zone the blob is in, or null for silence.
-    play(name) {
-      if (!this.ready() || name === (voice?.name ?? null)) return;
-      if (voice) end(voice);
-      voice = name ? begin(name) : null;
+    // names: the zones with a blob in them.
+    play(names) {
+      if (!this.ready()) return;
+      for (const [name, voice] of voices) {
+        if (names.includes(name)) continue;
+        end(voice);
+        voices.delete(name);
+      }
+      for (const name of names) if (!voices.has(name)) voices.set(name, begin(name));
     },
     setPhrase(name, samples, sampleRate) {
       const buffer = new AudioBuffer({ length: samples.length, sampleRate });
       buffer.copyToChannel(samples, 0);
       phrases.set(name, buffer);
-      if (voice?.name === name) this.play(null); // so the new one is heard next
+      if (voices.has(name)) { // so the new one is heard next
+        end(voices.get(name));
+        voices.delete(name);
+      }
     },
     hasPhrase: (name) => phrases.has(name),
   };

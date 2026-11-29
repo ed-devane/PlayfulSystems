@@ -6,17 +6,19 @@ import { LOUDNESS, RINGS, SETTINGS } from "./config.js";
 const STEP = 1 / 120; // seconds: small steps keep the spring steady
 const swing = (value, amount) => 2 ** (value * amount);
 
-// values: { hue, across, updown, size, stretch, softness }, each -1 to 1.
-export function shapeFrom(values, people) {
+// values: { hue, across, updown, size, stretch }, each -1 to 1. home: where it
+// rests across the screen; wherever that is, "across" can still reach both sides.
+export function shapeFrom(values, people, { home = 0.5, hueOffset = 0, size = SETTINGS.SIZE } = {}) {
   const growth = 1 + Math.min(SETTINGS.MAX_GROWTH,
     SETTINGS.GROWTH_PER_PERSON * Math.max(0, people - 1));
+  const end = 0.5 + (Math.sign(values.across) * SETTINGS.TRAVEL) / 2;
   return {
-    hue: (values.hue + 1) * 180,
-    x: 0.5 + (values.across * SETTINGS.TRAVEL) / 2,
+    hue: ((values.hue + 1) * 180 + hueOffset) % 360,
+    x: home + Math.abs(values.across) * (end - home),
     y: 0.5 + (values.updown * SETTINGS.TRAVEL) / 2,
-    size: SETTINGS.SIZE * growth * swing(values.size, SETTINGS.SIZE_SWING),
+    size: size * growth * swing(values.size, SETTINGS.SIZE_SWING),
     stretch: swing(values.stretch, SETTINGS.STRETCH_SWING), // above 1 is wide, below is tall
-    softness: SETTINGS.SOFTNESS * swing(values.softness, SETTINGS.SOFTNESS_SWING),
+    softness: SETTINGS.SOFTNESS,
   };
 }
 
@@ -63,7 +65,7 @@ export function createTrail() {
 }
 
 export function createBlobState() {
-  const state = { ...shapeFrom({ hue: 0, across: 0, updown: 0, size: 0, stretch: 0, softness: 0 }, 1),
+  const state = { ...shapeFrom({ hue: 0, across: 0, updown: 0, size: 0, stretch: 0 }, 1),
     vx: 0, vy: 0 };
 
   return {

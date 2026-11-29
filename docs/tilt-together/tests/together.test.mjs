@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { body, fade, tint } from "../blob.js";
-import { LOUDNESS, MIC, PHRASE, RINGS, ROLES, SETTINGS, ZONES, isId, randomCode } from "../config.js";
+import { JOBS, LOUDNESS, MIC, PAIR, PHRASE, RINGS, ROLES, SETTINGS, ZONES, isId, randomCode } from "../config.js";
+import { createDuo, createHeldNote, overlapping } from "../duo.js";
 import { tidyPhrase } from "../phrase.js";
 import { createNoteTracker, detectPitch, noteName } from "../pitch.js";
 import { createRoom, readTilt } from "../room.js";
@@ -13,7 +14,16 @@ import { FILES } from "../start.js";
 import { zoneAt } from "../zones.js";
 
 const person = (n) => `person${String(n).padStart(2, "0")}`;
-const rest = { hue: 0, across: 0, updown: 0, size: 0, stretch: 0, softness: 0 };
+const rest = { hue: 0, across: 0, updown: 0, size: 0, stretch: 0 };
+const roleFor = (job, blob) => ROLES.findIndex((role) => role.job === job && role.blob === blob);
+// A room that hands out jobs in list order, so the checks know who has what.
+function fullRoom() {
+  const room = createRoom(() => 0);
+  for (let n = 0; n < ROLES.length; n++) room.hear({ id: person(n), roll: 0, pitch: 0 }, 0);
+  const who = (job, blob) => Object.entries(room.assignments(0))
+    .find(([, role]) => role === roleFor(job, blob))[0];
+  return { room, who };
+}
 
 test("reads only complete tilt messages", () => {
   assert.deepEqual(readTilt("abcd2345 -12.5 30"), { id: "abcd2345", roll: -12.5, pitch: 30 });
@@ -23,35 +33,44 @@ test("reads only complete tilt messages", () => {
   assert.ok(isId(randomCode()));
 });
 
-test("hands out every job before doubling up", () => {
-  const room = createRoom();
-  for (let n = 0; n < ROLES.length + 2; n++) room.hear({ id: person(n), roll: 0, pitch: 0 }, 1000);
-  assert.deepEqual(Object.values(room.assignments(1000)), [0, 1, 2, 3, 4, 5, 0, 1]);
+test("ten people get five different controls on each blob", () => {
+  for (const random of [() => 0, () => 0.999, Math.random]) {
+    const room = createRoom(random);
+    for (let n = 0; n < 10; n++) room.hear({ id: person(n), roll: 0, pitch: 0 }, 0);
+    assert.deepEqual(Object.values(room.assignments(0)).sort((a, b) => a - b), [...ROLES.keys()]);
+    for (const blob of [0, 1]) assert.equal(room.count(0, blob), 5);
+    room.hear({ id: person(10), roll: 0, pitch: 0 }, 0); // an eleventh doubles up
+    assert.equal(room.count(0), 11);
+  }
+  assert.equal(new Set(ROLES.map((role) => role.name)).size, 10);
 });
 
-test("a freed job goes to the next arrival, and people get theirs back", () => {
+test("a small group is split evenly and can steer both blobs", () => {
+  const room = createRoom();
+  for (let n = 0; n < 4; n++) room.hear({ id: person(n), roll: 0, pitch: 0 }, 0);
+  const jobs = Object.values(room.assignments(0)).map((i) => `${ROLES[i].blob} ${ROLES[i].job}`);
+  assert.deepEqual(jobs.sort(), ["0 across", "0 updown", "1 across", "1 updown"]);
+});
+
+test("people get their job back after dropping out", () => {
   const room = createRoom();
   const say = (n, now) => room.hear({ id: person(n), roll: 0, pitch: 0 }, now);
   say(0, 0);
-  say(1, 0);
-  say(1, 10000); // person 0 has gone quiet
-  assert.equal(room.count(10000), 1);
-  assert.equal(say(2, 10000), "joined");
-  assert.equal(room.assignments(10000)[person(2)], 0);
+  const first = room.assignments(0)[person(0)];
+  assert.equal(say(1, 10000), "joined"); // person 0 has gone quiet
   assert.equal(say(0, 11000), "joined");
-  assert.equal(room.assignments(11000)[person(0)], 0);
+  assert.equal(room.assignments(11000)[person(0)], first);
 });
 
-test("people sharing a job are averaged, and each job uses its own tilt", () => {
-  const room = createRoom();
-  for (let n = 0; n < 7; n++) room.hear({ id: person(n), roll: 0, pitch: 0 }, 0);
-  room.hear({ id: person(0), roll: 60, pitch: -45 }, 0); // colour: uses roll
-  room.hear({ id: person(6), roll: 0, pitch: 0 }, 0);    // also colour
-  room.hear({ id: person(2), roll: 60, pitch: -500 }, 0); // up and down: uses pitch
-  const values = room.values(0);
-  assert.equal(values.hue, 0.5);
-  assert.equal(values.updown, -1);
-  assert.equal(values.across, 0);
+test("each blob follows its own people, and the joined blob follows both", () => {
+  const { room, who } = fullRoom();
+  room.hear({ id: who("across", 0), roll: 60, pitch: 0 }, 0);
+  room.hear({ id: who("updown", 1), roll: 0, pitch: -500 }, 0);
+  assert.equal(room.values(0, 0).across, 1);
+  assert.equal(room.values(0, 1).across, 0);
+  assert.equal(room.values(0, 1).updown, -1);
+  assert.equal(room.values(0).across, 0.5);
+  assert.deepEqual(Object.keys(room.values(0)), JOBS.map((each) => each.job));
 });
 
 test("limits how many can join", () => {
@@ -63,7 +82,7 @@ test("limits how many can join", () => {
 test("each job changes its own part of the blob", () => {
   const still = shapeFrom(rest, 1);
   const changes = { hue: ["hue"], across: ["x"], updown: ["y"], size: ["size"],
-    stretch: ["stretch"], softness: ["softness"] };
+    stretch: ["stretch"] };
   for (const [job, expected] of Object.entries(changes)) {
     const moved = shapeFrom({ ...rest, [job]: 0.5 }, 1);
     assert.deepEqual(Object.keys(still).filter((key) => moved[key] !== still[key]), expected, job);
@@ -74,7 +93,7 @@ test("each job changes its own part of the blob", () => {
 
 test("the blob settles on its target, and the edge fades to nothing", () => {
   const blob = createBlobState();
-  const target = shapeFrom({ hue: 0.5, across: 1, updown: -1, size: 1, stretch: -1, softness: 1 }, 4);
+  const target = shapeFrom({ hue: 0.5, across: 1, updown: -1, size: 1, stretch: -1 }, 4);
   blob.move(target, 60);
   for (let i = 0; i < 300; i++) blob.move(target, 1 / 60);
   for (const key of Object.keys(target)) assert.ok(Math.abs(blob.state[key] - target[key]) < 0.001, key);
@@ -91,6 +110,75 @@ test("finds the four sound zones on a 5 by 4 grid", () => {
   for (const [x, y] of [[0.5, 0.5], [0.1, 0.1], [0.9, 0.9], [0.3, 0.1], [0.21, 0.5]]) {
     assert.equal(zoneAt(x, y), null, `${x} ${y}`);
   }
+});
+
+test("both blobs can reach both sides from where they rest", () => {
+  for (const home of PAIR.HOMES) {
+    const x = (across) => shapeFrom({ ...rest, across }, 5, { home }).x;
+    assert.deepEqual([x(0), zoneAt(x(-1), 0.5), zoneAt(x(1), 0.5)], [home, "left", "right"]);
+  }
+});
+
+const screen = { width: 1600, height: 900 };
+function targetsAt(first, second) {
+  const at = (x) => ({ ...shapeFrom(rest, 5, { size: PAIR.SIZE }), x });
+  return { pair: [at(first), at(second)], whole: { ...shapeFrom(rest, 10), x: (first + second) / 2 } };
+}
+// Runs for a while; returns the blobs as they end up.
+function run(duo, targets, seconds, split = false) {
+  let blobs;
+  for (let i = 0; i < Math.round(seconds * 60); i++) {
+    blobs = duo.move(targets, split && i === 0, 1 / 60, screen);
+  }
+  return blobs;
+}
+
+test("blobs apart stay apart; overlapping for a second joins them", () => {
+  const duo = createDuo();
+  assert.equal(run(duo, targetsAt(...PAIR.HOMES), 5).length, 2);
+  run(duo, targetsAt(0.5, 0.5), 0.9);
+  assert.equal(duo.joined(), false);
+  assert.equal(run(duo, targetsAt(0.5, 0.5), 1.5).length, 1);
+});
+
+test("a brief pass over each other doesn't join them", () => {
+  const duo = createDuo();
+  for (let i = 0; i < 5; i++) {
+    run(duo, targetsAt(0.5, 0.5), 0.8);
+    run(duo, targetsAt(0.15, 0.85), 1);
+  }
+  assert.equal(duo.joined(), false);
+});
+
+test("a split pushes them apart, and gives time before they can rejoin", () => {
+  const duo = createDuo();
+  run(duo, targetsAt(0.5, 0.5), 3);
+  assert.equal(duo.joined(), true);
+  const [a, b] = run(duo, targetsAt(0.5, 0.5), 1, true);
+  assert.equal(overlapping(a, b, screen.width, screen.height), false);
+  run(duo, targetsAt(0.5, 0.5), PAIR.SETTLE_S - 1);
+  assert.equal(duo.joined(), false);
+  run(duo, targetsAt(0.5, 0.5), PAIR.MERGE_S + 2); // still on top of each other
+  assert.equal(duo.joined(), true);
+});
+
+test("only a note held for two seconds splits, and only once", () => {
+  const listen = createHeldNote();
+  const play = (midi, seconds, loudness = 0.5) => {
+    let times = 0;
+    for (let i = 0; i < Math.round(seconds * 60); i++) times += listen(midi, loudness, 1 / 60);
+    return times;
+  };
+  assert.equal(play(69, 1.8), 0);
+  assert.equal(play(71, 1.8), 0); // changing note starts again
+  assert.equal(play(71, 0.5), 1);
+  assert.equal(play(71, 5), 0);
+  play(null, 0.5);
+  assert.equal(play(69, 1.2) + play(null, 0.1) + play(69, 1), 1); // a brief break is allowed
+  play(null, 0.5);
+  assert.equal(play(69, 1.2) + play(null, 0.5) + play(69, 1.2), 0);
+  play(null, 0.5);
+  assert.equal(play(69, 4, 0.05), 0); // too quiet, such as sound from the speakers
 });
 
 test("a playing zone is held at its edge", () => {
