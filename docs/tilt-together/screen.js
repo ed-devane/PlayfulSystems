@@ -5,7 +5,7 @@ import { ROLES, SETTINGS, ZONES, isChannel, randomCode } from "./config.js";
 import { createFlute } from "./flute.js";
 import { openLink } from "./link.js";
 import { createRoom, readTilt } from "./room.js";
-import { createBlobState, createSharpness, shapeFrom } from "./shape.js";
+import { createBlobState, createEnvelope, createTrail, shapeFrom } from "./shape.js";
 import { createSound } from "./sound.js";
 import { loadPhrases } from "./store.js";
 import { keepAwake } from "./wake.js";
@@ -17,7 +17,8 @@ const room = createRoom();
 const blob = createBlobState();
 const sound = createSound();
 const flute = createFlute(sound);
-const sharpen = createSharpness();
+const envelope = createEnvelope();
+const trail = createTrail();
 let zone = null; // the sound zone the blob is in
 let link = null;
 let lastFrame = 0;
@@ -72,12 +73,13 @@ function draw(time) {
   const elapsed = time - lastFrame;
   lastFrame = time;
   const heard = flute.update(time); // works before anyone has joined
-  const sharpness = sharpen(heard.level, elapsed / 1000);
+  const loud = envelope(heard.level, elapsed / 1000);
+  trail.add(loud, elapsed / 1000);
   // The blob appears when someone joins, or to try it out with just the flute.
   started ||= flute.listening();
   if (!started) return;
   blob.move(shapeFrom(room.values(), room.count()), elapsed / 1000);
-  drawBlob(canvas, blob.state, sharpness);
+  drawBlob(canvas, blob.state, loud, trail);
   zone = zoneAt(blob.state.x, blob.state.y, zone);
   sound.play(flute.recording() ? null : zone); // quiet while recording
 }

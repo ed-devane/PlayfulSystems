@@ -2,7 +2,7 @@
 // every one is current: otherwise an update can half-load, leaving a black screen.
 // Anything that goes wrong is shown on the page.
 //
-// Both pages load this as "start.js?v=5". Raise that number if this file changes.
+// Both pages load this as "start.js?v=6". Raise that number if this file changes.
 
 // Every script the pages use (a test checks that none is missing).
 export const FILES = [

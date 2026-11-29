@@ -1,7 +1,7 @@
 // Listens to one channel of the audio interface and reports the note.
 
 import { MIC } from "./config.js";
-import { createNoteTracker, detectPitch } from "./pitch.js";
+import { createNoteTracker, detectPitch, loudness } from "./pitch.js";
 
 // Left alone, the browser "cleans up" input for speech, which spoils music.
 const RAW = {
@@ -43,7 +43,7 @@ export async function openMic() {
   const track = createNoteTracker(MIC.HOLD);
   const input = stream.getAudioTracks()[0];
   console.log("Microphone:", input.label, "channel", MIC.CHANNEL, context.sampleRate, "Hz");
-  let latest = { level: 0, midi: null, hz: null };
+  let latest = { midi: null, hz: null };
 
   return {
     name: input.label,
@@ -70,16 +70,18 @@ export async function openMic() {
         },
       };
     },
-    // Call often. Looks at the sound at most every MIC.EVERY_MS.
+    // Call every frame. The loudness is fresh each time; the note is worked out at
+    // most every MIC.EVERY_MS.
     read(time) {
-      if (time - (latest.time ?? -Infinity) < MIC.EVERY_MS) return latest;
       analyser.getFloatTimeDomainData(samples);
+      const level = loudness(samples.subarray(samples.length - MIC.LEVEL_SAMPLES));
+      if (time - (latest.time ?? -Infinity) < MIC.EVERY_MS) return { ...latest, level };
       const reading = detectPitch(samples, context.sampleRate, MIC);
       const midi = track(reading.midi);
       // Keep the pitch shown in step with the steadied note.
       const hz = reading.midi === midi ? reading.hz : latest.midi === midi ? latest.hz : null;
-      latest = { time, level: reading.level, midi, hz };
-      return latest;
+      latest = { time, midi, hz };
+      return { ...latest, level };
     },
     close() {
       stream.getTracks().forEach((each) => each.stop());

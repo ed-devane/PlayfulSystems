@@ -11,7 +11,7 @@ const NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A�
 // Note numbers are MIDI numbers: 60 is middle C, 69 is A at 440 Hz.
 export const noteName = (midi) => NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
 
-const loudness = (x) => Math.sqrt(x.reduce((sum, v) => sum + v * v, 0) / x.length);
+export const loudness = (x) => Math.sqrt(x.reduce((sum, v) => sum + v * v, 0) / x.length);
 
 // How alike the sound is to itself a number of samples ("lag") later, -1 to 1.
 function likeness(x, lag) {

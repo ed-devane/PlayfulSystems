@@ -41,7 +41,8 @@ export const MIC = {
   MIN_LEVEL: 0.008,    // quieter than this counts as silence
   CONFIDENCE: 0.8,     // 0 to 1: raise to reject uncertain notes
   HOLD: 3,             // readings in a row before a note counts
-  EVERY_MS: 30,        // time between readings
+  EVERY_MS: 30,        // time between pitch readings
+  LEVEL_SAMPLES: 1024, // loudness is measured over this much (about 20 ms)
 };
 
 // Recorded phrases
@@ -55,13 +56,24 @@ export const PHRASE = {
   MAX_BOOST: 10,  // but never made more than this many times louder
 };
 
-// How the flute's loudness brings the blob into focus.
-export const SHARPEN = {
-  QUIET_DB: -40,  // at or below this loudness the blob stays fully blurred
-  LOUD_DB: -14,   // at or above this it is fully sharp (lower = more sensitive)
-  RISE_MS: 60,    // how quickly it sharpens
-  FALL_MS: 350,   // how slowly it blurs again
-  EDGE: 0.7,      // size of the sharp shape, as a share of the blurred blob's radius
+// How the flute's loudness changes the blob: sharper, bigger.
+export const LOUDNESS = {
+  QUIET_DB: -40,    // at or below this the blob is left as it was
+  LOUD_DB: -14,     // at or above this: fully sharp and fully grown (lower = more sensitive)
+  RISE_MS: 25,      // how quickly it follows the sound up
+  FALL_MS: 140,     // and down
+  EDGE: 0.7,        // size of the sharp shape, as a share of the blurred blob's radius
+  SIZE_BOOST: 0.6,  // how much bigger at full loudness (0.6 is 60% bigger)
+};
+
+// Rings of colour that move out from the middle, tracing how the sound changes.
+// The hue the phones choose is the starting point.
+export const RINGS = {
+  TRAIL_S: 1.2,     // seconds a change takes to travel from the middle to the edge
+  AVERAGE_MS: 250,  // a change is the difference from the average over about this long
+  HUE_SPREAD: 70,   // degrees of hue between middle and edge when loud
+  HUE_RIPPLE: 140,  // how far a change in loudness turns the hue, in degrees
+  LIGHT_SWING: 60,  // how far it brightens or darkens
 };
 
 export const SETTINGS = {

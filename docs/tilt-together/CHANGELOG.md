@@ -2,6 +2,8 @@
 
 ## 29 Nov 2026
 
+- The flute now also changes the blob's size, follows its envelope more quickly, and
+  sends rings of colour out from the middle.
 - The louder the flute, the sharper the blob.
 - Keys 1 to 4 record a flute phrase for each sound zone, replacing the test notes.
 - Press M on the laptop to listen to a flute and show the note being played.

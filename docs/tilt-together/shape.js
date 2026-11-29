@@ -1,7 +1,7 @@
 // Turns the jobs' values into the blob's shape, and moves it smoothly.
 // Change this file to change what each job does.
 
-import { SETTINGS, SHARPEN } from "./config.js";
+import { LOUDNESS, RINGS, SETTINGS } from "./config.js";
 
 const STEP = 1 / 120; // seconds: small steps keep the spring steady
 const swing = (value, amount) => 2 ** (value * amount);
@@ -21,16 +21,44 @@ export function shapeFrom(values, people) {
 }
 
 // Follows the flute's loudness. Give it the level (0 to 1) and the time since the
-// last call; it returns the sharpness, 0 to 1.
-export function createSharpness() {
-  let sharpness = 0;
+// last call; it returns a loudness from 0 (quiet) to 1 (loud).
+export function createEnvelope() {
+  let loudness = 0;
   return (level, seconds) => {
     const decibels = 20 * Math.log10(level || 1e-6);
     const target = Math.max(0, Math.min(1,
-      (decibels - SHARPEN.QUIET_DB) / (SHARPEN.LOUD_DB - SHARPEN.QUIET_DB)));
-    const glide = target > sharpness ? SHARPEN.RISE_MS : SHARPEN.FALL_MS;
-    sharpness += (target - sharpness) * (1 - Math.exp(-(Math.min(seconds, 0.1) * 1000) / glide));
-    return sharpness;
+      (decibels - LOUDNESS.QUIET_DB) / (LOUDNESS.LOUD_DB - LOUDNESS.QUIET_DB)));
+    const glide = target > loudness ? LOUDNESS.RISE_MS : LOUDNESS.FALL_MS;
+    loudness += (target - loudness) * (1 - Math.exp(-(Math.min(seconds, 0.1) * 1000) / glide));
+    return loudness;
+  };
+}
+
+// Remembers the last moments of the loudness, so they can be drawn as rings.
+// "change" is how far it was above or below its recent average.
+export function createTrail() {
+  let moments = []; // newest first: { age, value, change }
+  let average = 0;
+  return {
+    add(value, seconds) {
+      const time = Math.min(seconds, 0.1);
+      average += (value - average) * (1 - Math.exp(-(time * 1000) / RINGS.AVERAGE_MS));
+      for (const moment of moments) moment.age += time;
+      moments = moments.filter((moment) => moment.age <= RINGS.TRAIL_S + 0.2);
+      moments.unshift({ age: 0, value, change: value - average });
+    },
+    // What was heard this many seconds ago.
+    at(delay) {
+      const i = moments.findIndex((moment) => moment.age >= delay);
+      if (i < 0) return { value: 0, change: 0 };
+      if (i === 0) return moments[0];
+      const newer = moments[i - 1], older = moments[i];
+      const part = (delay - newer.age) / (older.age - newer.age);
+      return {
+        value: newer.value + (older.value - newer.value) * part,
+        change: newer.change + (older.change - newer.change) * part,
+      };
+    },
   };
 }
 
