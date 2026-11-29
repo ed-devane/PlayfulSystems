@@ -57,6 +57,13 @@ blob.js                 drawing the blob
 config.js               settings (ranges, size, softness, movement, timings)
 link.js                 messages between the two, through the relay
 wake.js                 stops the screens sleeping
+start.js                starts a page with current files; shows any problem
 styles.css
-tests/mapping.test.mjs  automatic checks
+tests/                  automatic checks
 ```
+
+## Updating the live pages
+
+Browsers keep files for up to 10 minutes. `start.js` checks every script is current
+before starting. After changing `styles.css`, raise its `?v=` number in both HTML
+files; after changing `start.js`, raise its number too.

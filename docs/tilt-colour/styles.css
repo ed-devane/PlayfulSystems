@@ -18,5 +18,7 @@ body.screen { background: #000; overflow: hidden; }
 body.screen.still { cursor: none; }
 #blob { position: fixed; inset: 0; width: 100%; height: 100%; }
 #panel { position: relative; } /* above the blob */
+#problem { position: fixed; top: 0; left: 0; right: 0; margin: 0; padding: .6rem;
+           background: #b00020; color: #fff; z-index: 1; }
 #lost { position: fixed; bottom: .5rem; right: .5rem; margin: 0; padding: .3rem .7rem;
         background: #000a; color: #fff; border-radius: .4rem; }

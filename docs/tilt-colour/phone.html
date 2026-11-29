@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tilt Colour: phone</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body class="phone">
 <div class="card">
@@ -16,6 +16,10 @@
   <p id="tilt"></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script type="module" src="phone.js"></script>
+<p id="problem" hidden></p>
+<script type="module">
+  import { start } from "./start.js?v=1";
+  start("phone.js");
+</script>
 </body>
 </html>

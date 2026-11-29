@@ -51,6 +51,7 @@ function onTilt(text) {
 }
 
 function draw(time) {
+  requestAnimationFrame(draw); // first, so one failed frame can't stop the rest
   const elapsed = time - lastFrame;
   lastFrame = time;
   if (target !== null) {
@@ -59,7 +60,6 @@ function draw(time) {
     motion.move(target, elapsed / 1000);
     drawBlob(canvas, motion.state, hue);
   }
-  requestAnimationFrame(draw);
 }
 
 // The picture is all soft edges, so one canvas pixel per page pixel is plenty.

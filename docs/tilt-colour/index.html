@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tilt Colour: screen</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body class="screen">
 <canvas id="blob"></canvas>
@@ -21,6 +21,10 @@
 <p id="lost" hidden>Waiting for the phone...</p>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script type="module" src="screen.js"></script>
+<p id="problem" hidden></p>
+<script type="module">
+  import { start } from "./start.js?v=1";
+  start("screen.js");
+</script>
 </body>
 </html>
